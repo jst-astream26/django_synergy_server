@@ -1,0 +1,63 @@
+﻿<h4 class="section-title">Shift KPIs</h4>
+
+<form id="shift-kpi-form">
+    {% csrf_token %}
+
+    <div class="kpi-row">
+
+        <div class="kpi-grid">
+
+            <div class="util-card">
+                <h5>Trip A</h5>
+                <input name="trip_a_line" type="number"
+                       value="{{ shift.trip_a_line|default:0 }}"
+                       {% if shift.is_locked %}readonly{% endif %}>
+            </div>
+
+            <div class="util-card">
+                <h5>Trip B</h5>
+                <input name="trip_b_line" type="number"
+                       value="{{ shift.trip_b_line|default:0 }}"
+                       {% if shift.is_locked %}readonly{% endif %}>
+            </div>
+
+            <div class="util-card">
+                <h5>Total Trips</h5>
+                <input value="{{ shift.total_trips }}" readonly>
+            </div>
+
+            <div class="util-card">
+                <h5>Raw Water</h5>
+                <input name="raw_water_level"
+                       value="{{ shift.raw_water_level }}"
+                       {% if shift.is_locked %}readonly{% endif %}>
+            </div>
+
+            <div class="util-card">
+                <h5>Drinking Water</h5>
+                <input name="drinking_water_level"
+                       value="{{ shift.drinking_water_level }}"
+                       {% if shift.is_locked %}readonly{% endif %}>
+            </div>
+
+            <div class="util-card">
+                <h5>Dumpers</h5>
+                <input name="dumpers_count"
+                       value="{{ shift.dumpers_count }}"
+                       {% if shift.is_locked %}readonly{% endif %}>
+            </div>
+
+        </div>
+
+        {% if not shift.is_locked %}
+        <div class="kpi-save-wrapper">
+            <button type="submit" class="btn-save small-save">
+                Save
+            </button>
+        </div>
+        {% else %}
+        <div class="locked-banner">Locked</div>
+        {% endif %}
+
+    </div>
+</form>

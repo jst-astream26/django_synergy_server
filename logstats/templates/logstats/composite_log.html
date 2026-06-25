@@ -1,0 +1,430 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Composite Plant Log</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/ai-dashboard.css' %}">
+
+    <!-- HTMX -->
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+
+    <!--<style>
+        body {
+            background: #f4f6f9;
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, #0d6efd, #0a58ca);
+            color: white;
+            border-radius: 12px;
+            padding: 18px 24px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+        }
+
+            .page-header h4 {
+                margin: 0;
+                font-weight: 600;
+            }
+
+        .card-soft {
+            border: none;
+            border-radius: 14px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+        }
+
+        .section-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #495057;
+            margin: 0 0 6px 0; /* remove top margin + reduce bottom */
+            line-height: 1.2;
+        }
+
+        /* success card (from earlier) */
+        .success-card {
+            background: #ffffff;
+            border-left: 5px solid #198754;
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+            animation: slideFadeIn 0.35s ease;
+        }
+
+        .success-card-body {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .success-icon {
+            color: #198754;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .success-text {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #212529;
+        }
+
+        @keyframes slideFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+        }
+
+        @media (max-width: 768px) {
+            .kpi-grid {
+                grid-template-columns: 1fr; /* mobile fallback */
+            }
+        }
+
+        .util-card {
+            background: #f8f9fa;
+            padding: 4px;
+            border-radius: 4px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+            .util-card h5 {
+                font-size: 14px;
+                margin-bottom: 6px;
+            }
+
+            .util-card input {
+                width: 100%;
+                padding: 6px 8px;
+                font-size: 14px;
+            }
+    </style>-->
+
+    <style>
+        body {
+            background: radial-gradient(circle at 20% 20%, #1e293b, #0f172a 60%);
+            font-family: 'Inter', sans-serif;
+            color: #e2e8f0;
+        }
+
+        /* ===== Page Header ===== */
+        .page-header {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 16px;
+            padding: 18px 24px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 30px rgba(59,130,246,0.15);
+        }
+
+            .page-header h4 {
+                margin: 0;
+                font-weight: 600;
+                letter-spacing: 0.5px;
+                color: #f1f5f9;
+            }
+
+        /* Header layout enhancement */
+        .page-header {
+            position: relative;
+        }
+
+        /* Subtext */
+        .header-subtext {
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+
+        /* Right section */
+        .header-meta {
+            font-size: 0.85rem;
+            color: #cbd5e1;
+        }
+
+        /* Date */
+        .meta-date {
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        /* Shift badge */
+        .shift-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            margin-left: 6px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #3b82f6, #06b6d4);
+            color: white;
+            box-shadow: 0 0 12px rgba(59,130,246,0.4);
+        }
+
+
+        /* ===== Card Soft (Glass Card) ===== */
+        .card-soft {
+            background: rgba(30,41,59,0.6);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 18px;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+            transition: all 0.3s ease;
+        }
+
+            .card-soft:hover {
+                box-shadow: 0 0 25px rgba(59,130,246,0.25);
+                transform: translateY(-2px);
+            }
+
+        /* ===== Section Title ===== */
+        .section-title {
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #94a3b8;
+            margin: 0 0 10px 0;
+        }
+
+        /* ===== Success Card ===== */
+        .success-card {
+            background: rgba(16,185,129,0.08);
+            border: 1px solid rgba(16,185,129,0.3);
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 0 20px rgba(16,185,129,0.15);
+            animation: slideFadeIn 0.35s ease;
+        }
+
+        .success-card-body {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .success-icon {
+            color: #10b981;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .success-text {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #d1fae5;
+        }
+
+        @keyframes slideFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== KPI GRID ===== */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ===== KPI Card ===== */
+        .util-card {
+            background: linear-gradient(145deg, #1e293b, #0f172a);
+            border: 1px solid rgba(255,255,255,0.05);
+            padding: 12px;
+            border-radius: 14px;
+            transition: all 0.3s ease;
+        }
+
+            .util-card:hover {
+                border-color: rgba(59,130,246,0.5);
+                box-shadow: 0 0 18px rgba(59,130,246,0.25);
+            }
+
+            .util-card h5 {
+                font-size: 13px;
+                margin-bottom: 8px;
+                color: #cbd5e1;
+                font-weight: 500;
+            }
+
+            .util-card input {
+                width: 100%;
+                padding: 8px 10px;
+                font-size: 14px;
+                background: #0f172a;
+                border: 1px solid #334155;
+                border-radius: 8px;
+                color: #f8fafc;
+                transition: 0.2s ease;
+            }
+
+                .util-card input:focus {
+                    outline: none;
+                    border-color: #3b82f6;
+                    box-shadow: 0 0 10px rgba(59,130,246,0.4);
+                }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="container mt-4 mb-5">
+
+        <!-- HEADER -->
+        <div class="page-header mb-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+                <!-- Left -->
+                <div>
+                    <h4 class="mb-1">Plant Log Entry</h4>
+                    <small class="header-subtext">Manual logging & shift-based monitoring</small>
+                </div>
+
+                <!-- Right (Date + Shift Badge) -->
+                <div class="header-meta text-end">
+                    <div class="meta-date">
+                        {{ today|date:"d M Y" }}
+                    </div>
+                    <div class="meta-shift">
+                        Shift: <span class="shift-badge">{{ shift }}</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="row g-4">
+
+            <!-- LEFT: FORM -->
+            <div class="col-lg-6">
+
+                <div class="card card-soft">
+                    <div class="card-body">
+
+                        {% include "logstats/partials/shift_kpi_section.html" %}
+
+                        <div id="plant-log-form">
+                            {% include "logstats/forms/plantlog_form.html" %}
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- RIGHT: LOG LIST -->
+            <div class="col-lg-6">
+
+                <div class="card card-soft">
+                    <div class="card-body">
+
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div class="section-title mb-0">
+                                Current Shift Logs
+                            </div>
+                            <small class="text-muted">Auto refresh (5s)</small>
+                        </div>
+
+                        <!--<div id="plantlog-list"
+                        hx-get="{% url 'logstats:plantlog_list_current_shift_partial' %}"
+                        hx-swap="innerHTML">
+                </div>-->
+                        <!-- LOG LIST AUTO REFRESH -->
+                        <div id="plantlog-list"
+                                hx-get="{% url 'logstats:plantlog_list_current_shift_partial' %}"
+                                hx-trigger="load, every 5s"
+                                hx-swap="innerHTML"
+                                class="mt-4">
+
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.body.addEventListener("htmx:beforeRequest", function (e) {
+            const form = document.getElementById("plant-log-form");
+            if (!form) return;
+
+            if (form.dataset.editing !== "true") return;
+
+            const start = parseInt(form.dataset.editStart || "0");
+            const now = Math.floor(Date.now() / 1000);
+
+            // pause refresh for 3 minutes max
+            if ((now - start) < 180) {
+                if (e.target.id === "plantlog-list") {
+                    e.preventDefault();
+                    console.log("⏸ Auto-refresh paused (editing)");
+                }
+            }
+        });
+    </script>
+    <script>
+        document.body.addEventListener("htmx:afterSwap", function () {
+            const msg = document.querySelector("[confirmsuccess]");
+            if (!msg) return;
+
+            setTimeout(() => {
+                msg.remove();
+            }, 10000);
+        });
+    </script>
+    <script>
+        document.body.addEventListener("htmx:afterSwap", function (e) {
+
+            if (e.target.id !== "shift-kpi-wrapper") return;
+
+            const alerts = e.target.querySelectorAll(".auto-dismiss");
+
+            alerts.forEach(alert => {
+                setTimeout(() => {
+                    alert.classList.add("fade");
+                    alert.style.opacity = "0";
+                    setTimeout(() => alert.remove(), 500);
+                }, 5000);
+            });
+
+        });
+    </script>
+
+
+</body>
+</html>
+

@@ -1,0 +1,113 @@
+﻿{% for slot, sensor in slots.items %}
+<div class="flex-container3" id="{{ slot }}">
+    <!-- Info Section -->
+    <div class="flex-child3">
+        <!-- Image -->
+        {% if sensor.image %}
+        <img src="{{ sensor.image.url }}" alt="{{ sensor.sensor_id }}" class="sensor-image">
+        {% endif %}
+
+        <!-- Sensor Title -->
+        <h3 id="title_{{ sensor.sensor_id }}">
+            <a href="{% url 'sensor_detail' sensor.sensor_id %}">
+                {{ sensor.sensor_id }} ({{ sensor.sensor_type }})
+            </a>
+        </h3>
+
+        {% if sensor.description %}
+        <div class="sensor-description">{{ sensor.description }}</div>
+        {% endif %}
+
+        <!-- Dropdown for selecting sensor -->
+        <form method="POST" action="{% url 'update_dashboard_choice' %}">
+            {% csrf_token %}
+            <input type="hidden" name="slot" value="{{ slot }}">
+            <label>
+                Sensor:
+                <select name="sensor_id" onchange="this.form.submit()">
+                    {% for s in sensors %}
+                    <option value="{{ s.sensor_id }}" {% if s.sensor_id == sensor.sensor_id %}selected{% endif %}>
+                        {{ s.sensor_id }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </label>
+        </form>
+
+        <!-- Chart Type Dropdown -->
+        <div class="chart-options">
+            <label>
+                Chart Type:
+                <select onchange="changeChartType('{{ sensor.sensor_id }}', this.value)">
+                    <option value="line">Line</option>
+                    <option value="bar">Bar</option>
+                    <option value="radar">Radar</option>
+                </select>
+            </label>
+        </div>
+
+        <!-- Details -->
+        <div class="actions-inline">
+            <a href="{% url 'sensor_detail' sensor.sensor_id %}" class="details-btn">🔍 Details</a>
+        </div>
+    </div>
+
+    <!-- Chart Section -->
+    <div class="flex-child4">
+        <canvas id="chart_{{ sensor.sensor_id }}"></canvas>
+    </div>
+</div>
+{% endfor %}
+
+<script>
+// Reusable Chart.js instances
+window.charts = window.charts || {};
+
+// Function to create or update a chart
+function renderChart(sensorId, chartType = "line") {
+        const ctx = document.getElementById(`chart_${sensorId}`).getContext("2d");
+
+        // Destroy existing chart (if any)
+        if (window.charts[sensorId]) {
+            window.charts[sensorId].destroy();
+        }
+
+        // Create a new chart with dummy data for demo
+        window.charts[sensorId] = new Chart(ctx, {
+            type: chartType,
+            data: {
+                labels: ["T1", "T2", "T3", "T4", "T5"],
+                datasets: [{
+                    label: `${sensorId} Current`,
+                    data: [5, 7, 6, 8, 7],
+                    borderColor: "blue",
+                    backgroundColor: "rgba(0,0,255,0.3)",
+                    borderWidth: 2,
+                    fill: chartType !== "radar"
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: chartType !== "radar" ? {
+                    x: { title: { display: true, text: "Time" } },
+                    y: { title: { display: true, text: "Current (A)" }, beginAtZero: true }
+                } : {},
+                plugins: {
+                    legend: { display: true },
+                    title: { display: true, text: `Sensor: ${sensorId}` }
+                }
+            }
+        });
+}
+
+// Change chart type dynamically
+function changeChartType(sensorId, newType) {
+        renderChart(sensorId, newType);
+}
+
+// Initialize all charts after partial load
+document.querySelectorAll("canvas[id^='chart_']").forEach(canvas => {
+        const sensorId = canvas.id.replace("chart_", "");
+        renderChart(sensorId, "line");
+});
+</script>

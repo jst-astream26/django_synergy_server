@@ -1,0 +1,7 @@
+﻿<form method="post"
+      action="{% url 'logstats:submit_event' shift.id %}"
+      id="eventForm">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Save</button>
+</form>

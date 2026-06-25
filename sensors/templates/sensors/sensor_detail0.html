@@ -1,0 +1,110 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ sensor.sensor_id }} Live Detail</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        #rangeContainer {
+            margin-top: 15px;
+            width: 80%;
+        }
+
+        #rangeSlider {
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <h2>{{ sensor.sensor_id }} ({{ sensor.sensor_type }})</h2>
+    <canvas id="sensorChart"></canvas>
+
+    <div id="rangeContainer">
+        <input type="range" id="rangeSlider" min="0" max="0" value="0">
+    </div>
+
+    <button onclick="window.location='{% url 'dashboard' %}'">⬅ Back to Dashboard</button>
+
+    <script>
+    const sensorId = "{{ sensor.sensor_id }}";
+    const ws = new WebSocket(
+      "ws://" + window.location.host + "/ws/sensor/" + sensorId + "/"
+    );
+
+    const ctx = document.getElementById("sensorChart").getContext("2d");
+    const chart = new Chart(ctx, {
+      type: "line",
+      data: {
+        labels: [],
+        datasets: [{
+          label: "Live readings",
+          data: [],
+          borderColor: "blue",
+          fill: false
+        }]
+      },
+      options: {
+        responsive: true,
+        animation: false,
+        scales: {
+          x: { display: true },
+          y: { display: true }
+        }
+      }
+    });
+
+    let allData = []; // full historical + live data
+    let windowSize = 200; // default visible window
+    let isAtLatest = true; // track if user is watching latest
+    const slider = document.getElementById("rangeSlider");
+
+    function updateChartWindow(startIndex) {
+      const slice = allData.slice(startIndex, startIndex + windowSize);
+      chart.data.labels = slice.map(p => p.timestamp);
+      chart.data.datasets[0].data = slice.map(p => p.value);
+      chart.update();
+    }
+
+    function refreshSlider() {
+      slider.max = Math.max(0, allData.length - windowSize);
+      if (isAtLatest) {
+        slider.value = slider.max;
+      }
+    }
+
+    slider.addEventListener("input", () => {
+      const startIndex = parseInt(slider.value);
+      isAtLatest = (startIndex >= allData.length - windowSize);
+      updateChartWindow(startIndex);
+    });
+
+    ws.onopen = () => {
+      ws.send(JSON.stringify({ action: "get_last_readings" }));
+    };
+
+    ws.onmessage = (event) => {
+      const msg = JSON.parse(event.data);
+
+      if (msg.type === "history") {
+        allData = msg.data.map(p => ({
+          timestamp: p.timestamp,
+          value: p.current_value
+        }));
+        refreshSlider();
+        updateChartWindow(allData.length - windowSize);
+      }
+
+      if (msg.type === "update") {
+        allData.push({
+          timestamp: msg.timestamp,
+          value: msg.current_value
+        });
+        refreshSlider();
+
+        if (isAtLatest) {
+          updateChartWindow(allData.length - windowSize);
+        }
+      }
+    };
+    </script>
+</body>
+</html>

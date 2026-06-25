@@ -1,0 +1,617 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Plant Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+        }
+
+        /* Top bar with company name */
+        .top-bar {
+            background: #004080;
+            color: white;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+            .top-bar h2 {
+                margin: 0;
+            }
+
+            .top-bar .actions {
+                display: flex;
+                gap: 10px;
+            }
+
+
+        .sensor-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin: 20px auto;
+            max-width: 1000px;
+        }
+
+        .sensor-button {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: gray;
+            color: white;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: grab;
+            transition: background 0.3s, transform 0.2s;
+        }
+
+            .sensor-button:active {
+                cursor: grabbing;
+                transform: scale(1.05);
+            }
+
+        /* Slot layout */
+        #slot-container {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 30px;
+        }
+
+        .slot {
+            width: 30%;
+            border: 2px dashed #ccc;
+            padding: 10px;
+            min-height: 200px;
+            border-radius: 10px;
+        }
+
+        .slot-btn, .logout-btn {
+            padding: 6px 12px;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .slot-btn {
+            background-color: #ffcc00;
+        }
+
+            .slot-btn:hover {
+                background-color: #e6b800;
+            }
+
+        .logout-btn {
+            background-color: #ff4d4d;
+            color: white;
+        }
+
+            .logout-btn:hover {
+                background-color: #e60000;
+            }
+
+        /* Flex column layout for all sensors */
+        #sensorGrid {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            padding: 15px;
+        }
+
+        /* Row layout for each sensor */
+        .sensor-panel {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            background: white;
+            padding: 10px;
+            gap: 15px;
+        }
+
+        .sensor-image {
+            max-width: 120px;
+            max-height: 100px;
+        }
+
+        .sensor-info {
+            min-width: 100px;
+        }
+
+        .sensor-description {
+            font-size: 0.9em;
+            margin: 5px 0;
+            color: #444;
+        }
+
+        .sensor-chart {
+            /*flex: 2;*/
+            min-width: 200px;
+        }
+
+        .offline-badge {
+            color: red;
+            font-weight: bold;
+        }
+
+        .chart-options {
+            margin-top: 5px;
+        }
+
+        .actions-inline {
+            margin-top: 8px;
+        }
+
+        .details-btn {
+            padding: 5px 10px;
+            border-radius: 5px;
+            border: 1px solid #888;
+            background-color: #f0f0f0;
+            cursor: pointer;
+            text-decoration: none;
+            color: black;
+        }
+
+            .details-btn:hover {
+                background-color: #ddd;
+            }
+        .flex-container {
+            display: flex;
+            background-color: whitesmoke;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+        }
+
+        .flex-container1 {
+            display: flex;
+            background-color: ghostwhite;
+            flex-direction: row;
+            /*justify-content: left;*/
+            width: 100%;
+            height:50px;
+        }
+
+        .flex-container2 {
+            display: flex;
+            /*height: 100vh;*/
+            width: 100%;
+            background-color: white;
+            flex-direction: column;
+            justify-content: left;
+            border: 2px solid black;
+            /*height: 150px;*/
+        }
+
+        .flex-container3 {
+            display: flex;
+            width: 100%;
+            height: 60vh;
+            background-color: white;
+            flex-direction: row;
+            justify-content: left;
+            border: 2px solid black;
+        }
+
+        .flex-child0 {
+            /*flex: 1;*/
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            background-color: lightcoral;
+            /*border: 2px solid blue;*/
+            /*margin: 5px;*/
+            justify-content: left;
+            align-items: center;
+        }
+
+        .flex-child1 {
+            /*flex: 1;*/
+            width: 100%;
+            display: flex;
+            flex-direction: row;
+            background-color: lightgray;
+            /*border: 2px solid blue;*/
+            /*margin: 5px;*/
+            height: inherit;
+        }
+        .flex-child2 {
+            /*flex: 1;*/
+            width: 100%;
+            display: flex;
+            flex-direction: row;
+            background-color: lightgray;
+            /*border: 2px solid blue;*/
+            /*margin: 5px;*/
+            justify-content: flex-end;
+            align-items: center;
+            /*height: inherit;*/
+        }
+
+        .flex-child3 {
+            /*flex: 1;*/
+            display: flex;
+            flex-direction: column;
+            width: 40%;
+            background-color: white;
+            /*border: 2px solid blue;*/
+            /*margin: 5px;*/
+            justify-content: flex-start;
+            align-items: center;
+            /*height: inherit;*/
+        }
+        .flex-child4 {
+            /*flex: 1;*/
+            display: flex;
+            flex-direction: row;
+            width: 60%;
+            background-color: white;
+            /*border: 2px solid blue;*/
+            /*margin: 5px;*/
+            justify-content: flex-start;
+            align-items: center;
+            height: inherit;
+        }
+
+        .flex-child1 p{
+            font-size: clamp(10px, 2vw, 18px); /* Min 16px, adjusts with 2% viewport width, max 24px */
+            font-weight: bold;
+            font-family: Arial, Calibri, sans-serif;
+        }
+    </style>
+</head>
+<body>
+    <div class="flex-container">
+        <div class="flex-child0">
+            <h2>🏭 My Company Dashboard</h2>
+        </div>
+        <div class="flex-container1">
+            <div class="flex-child1" justify-content="flex-start" align-items="center">
+                <!-- Top Bar -->
+                <div class="top-bar">
+                    <div class="actions">
+                        <form method="POST" action="{% url 'add_slot' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="slot-btn">➕ Add Slot</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="flex-child2">
+                <a href="{% url 'logout' %}" class="logout-btn">Logout</a>
+            </div>
+        </div>
+        <div class="flex-container2">
+            <!--Newly added bar-->
+            <div id="sensor-bar" class="sensor-bar">
+                {% for sensor in sensors %}
+                <div class="sensor-button"
+                     id="sensor-btn-{{ sensor.sensor_id }}"
+                     data-sensor-id="{{ sensor.sensor_id }}"
+                     draggable="true"
+                     onclick="openSensorDetail('{{ sensor.sensor_id }}')">
+                    {{ sensor.sensor_id }}
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Slot area for the first three sensors -->
+            <div id="slot-container">
+                {% for i in "123" %}
+                <div class="slot" id="slot{{ i }}">
+                    <div class="slot-content">Loading...</div>
+                </div>
+                {% endfor %}
+            </div>
+
+            {% for slot, sensor in slots.items %}
+            <div class="flex-container3">
+                <!-- Info -->
+                <div class="flex-child3">
+                    <!-- Image -->
+                    {% if sensor.image %}
+                    <img src="{{ sensor.image.url }}" alt="{{ sensor.sensor_id }}" class="sensor-image">
+                    {% endif %}
+                    <h3 id="title_{{ sensor.sensor_id }}">
+                        <a href="{% url 'sensor_detail' sensor.sensor_id %}">
+                            {{ sensor.sensor_id }} ({{ sensor.sensor_type }})
+                        </a>
+                    </h3>
+                    {% if sensor.description %}
+                    <div class="sensor-description">{{ sensor.description }}</div>
+                    {% endif %}
+
+                    <!-- Dropdown for selecting sensor -->
+                    <form method="POST" action="{% url 'update_dashboard_choice' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="slot" value="{{ slot }}">
+                        <label>
+                            Sensor:
+                            <select name="sensor_id" onchange="this.form.submit()">
+                                {% for s in sensors %}
+                                <option value="{{ s.sensor_id }}" {% if s.sensor_id == sensor.sensor_id %}selected{% endif %}>
+                                    {{ s.sensor_id }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </label>
+                    </form>
+
+                    <!-- Chart type dropdown -->
+                    <div class="chart-options">
+                        <label>
+                            Type:
+                            <select onchange="changeChartType('{{ sensor.sensor_id }}', this.value)">
+                                <option value="line">Line</option>
+                                <option value="bar">Bar</option>
+                                <option value="radar">Radar</option>
+                            </select>
+                        </label>
+                    </div>
+
+                    <div class="actions-inline">
+                        <a href="{% url 'sensor_detail' sensor.sensor_id %}" class="details-btn">🔍 Details</a>
+                    </div>
+                </div>
+                <div class="flex-child4">
+                    <canvas id="chart_{{ sensor.sensor_id }}"></canvas>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const bar = document.getElementById("sensor-bar");
+            let dragged = null;
+
+            // ---- Drag and drop reorder ----
+            bar.addEventListener("dragstart", e => {
+                if (e.target.classList.contains("sensor-button")) {
+                    dragged = e.target;
+                }
+            });
+
+            bar.addEventListener("dragover", e => e.preventDefault());
+
+            bar.addEventListener("drop", e => {
+                e.preventDefault();
+                if (e.target.classList.contains("sensor-button") && dragged) {
+                    bar.insertBefore(dragged, e.target.nextSibling);
+                    saveSensorOrder();
+                }
+            });
+
+            // ---- Save order to backend ----
+            function saveSensorOrder() {
+                const order = Array.from(bar.children).map(btn => btn.dataset.sensorId);
+                fetch("{% url 'save_sensor_order' %}", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": getCookie("csrftoken")
+                    },
+                    body: JSON.stringify({ order })
+                });
+            }
+
+            // ---- Load saved order on startup ----
+            fetch("{% url 'get_sensor_order' %}")
+                .then(res => res.json())
+                .then(data => {
+                    const order = data.order;
+                    if (order && order.length) {
+                        order.forEach(id => {
+                            const el = document.getElementById("sensor-btn-" + id);
+                            if (el) bar.appendChild(el);
+                        });
+                        autoPopulateSlots(order.slice(0, 3));
+                    }
+                });
+
+            // ---- Auto-populate first three slots ----
+            function autoPopulateSlots(sensorIds) {
+                sensorIds.forEach((id, idx) => {
+                    const slot = document.getElementById(`slot${idx + 1}`);
+                    slot.innerHTML = `<iframe src="http://localhost:8000/accounts/sensor/${id}/" 
+                               width="100%" height="200" frameborder="0"></iframe>`;
+                });
+            }
+
+            // ---- Real-time updates via WebSocket ----
+            const ws = new WebSocket("ws://" + window.location.host + "/ws/sensors/");
+            ws.onmessage = e => {
+                const data = JSON.parse(e.data);
+                const btn = document.getElementById("sensor-btn-" + data.sensor_id);
+                if (btn) {
+                    if (data.status === "normal") btn.style.backgroundColor = "green";
+                    else if (data.status === "overcurrent") btn.style.backgroundColor = "red";
+                    else btn.style.backgroundColor = "orange";
+                }
+            };
+
+            // ---- Helper: get CSRF token ----
+            function getCookie(name) {
+                let cookieValue = null;
+                if (document.cookie && document.cookie !== '') {
+                    const cookies = document.cookie.split(';');
+                    for (let i = 0; i < cookies.length; i++) {
+                        const cookie = cookies[i].trim();
+                        if (cookie.startsWith(name + '=')) {
+                            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                            break;
+                        }
+                    }
+                }
+                return cookieValue;
+            }
+
+            // ---- Sensor detail navigation ----
+            window.openSensorDetail = function (sensorId) {
+                window.location.href = `/sensor/${sensorId}/`;
+            };
+        });
+
+        const wsUrl = `ws://${window.location.hostname}:${window.location.port || 8000}/ws/dashboard/`;
+        const socket = new WebSocket(wsUrl);
+
+        const charts = {};
+        const monthlyLines = {};
+
+        function createChart(sensorId, monthlyAvg) {
+            const ctx = document.getElementById(`chart_${sensorId}`).getContext("2d");
+            charts[sensorId] = new Chart(ctx, {
+                type: "line",
+                data: {
+                    labels: [],  // will hold time (HH:MM:SS)
+                    datasets: [
+                        {
+                            label: `${sensorId} Current`,
+                            data: [],
+                            borderColor: "blue",
+                            backgroundColor: "rgba(0,0,255,0.2)",
+                            borderWidth: 2,
+                            pointRadius: 2,
+                            tension: 0.3
+                        },
+                        {
+                            label: "Monthly Avg",
+                            data: [],
+                            borderColor: "black",
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            pointRadius: 0,
+                            fill: false,
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    interaction: {
+                        mode: "index",
+                        intersect: false
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: "Time (HH:MM:SS)"
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: "Current (A)"
+                            },
+                            beginAtZero: true
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: "top"
+                        },
+                        title: {
+                            display: true,
+                            text: `Sensor: ${sensorId}`
+                        }
+                    }
+                }
+            });
+
+            if (monthlyAvg !== null) {
+                monthlyLines[sensorId] = monthlyAvg;
+            }
+        }
+
+        function updateChart(sensorId, value, timestamp, date, isOffline, monthlyAvg) {
+            if (!charts[sensorId]) {
+                createChart(sensorId, monthlyAvg);
+            }
+            const chart = charts[sensorId];
+
+            // Append formatted label with date separator logic
+            let label = timestamp;
+            if (chart.data.labels.length > 0) {
+                const lastLabel = chart.data.labels[chart.data.labels.length - 1];
+                if (lastLabel === "—") {
+                    label = timestamp;
+                } else if (date !== chart.lastDate) {
+                    chart.data.labels.push("—"); // visual date break
+                    chart.data.datasets[0].data.push(null);
+                }
+            }
+            chart.lastDate = date;
+
+            chart.data.labels.push(label);
+            chart.data.datasets[0].data.push(value);
+
+            // Limit chart length
+            if (chart.data.labels.length > 100) {
+                chart.data.labels.shift();
+                chart.data.datasets[0].data.shift();
+            }
+
+            if (monthlyAvg !== null) {
+                monthlyLines[sensorId] = monthlyAvg;
+                chart.data.datasets[1].data = Array(chart.data.labels.length).fill(monthlyAvg);
+            }
+
+            chart.update();
+
+            const titleEl = document.getElementById(`title_${sensorId}`);
+            if (isOffline) {
+                titleEl.innerHTML = `${sensorId} <span class="offline-badge">(Offline)</span>`;
+            } else {
+                titleEl.innerHTML = sensorId;
+            }
+
+            //// Update sensor title to show offline state
+            //const titleEl = document.getElementById(`title_${sensorId}`);
+            //if (isOffline) {
+            //    titleEl.innerHTML = `${sensorId} <span class="offline-badge">(Offline)</span>`;
+            //} else {
+            //    titleEl.innerHTML = `<a href="/accounts/sensor/${sensorId}/">${sensorId}</a>`;
+            //}
+        }
+
+        // Handle incoming WebSocket messages
+        socket.onmessage = (event) => {
+            const msg = JSON.parse(event.data);
+
+            if (msg.type === "history") {
+                //const { sensor_type, readings, thresholds } = msg.data;
+                //readings.reverse().forEach(r => {
+                //    // Assuming your readings now have `timestamp` and `date`
+                //    updateChart(sensor_type, r.values.current, r.timestamp, r.date, false, thresholds.avg);
+                //});
+                for (const [sensorId, info] of Object.entries(msg.data)) {
+                    const { readings, is_offline, monthly_avg } = info;
+                    readings.reverse().forEach(r => updateChart(sensorId, r.value, r.timestamp, r.date, is_offline, monthly_avg));
+                }
+            }
+
+            if (msg.type === "update") {
+                const { sensor_id, value, timestamp, date, is_offline, monthly_avg } = msg.data;
+                updateChart(sensor_id, value, timestamp, date, is_offline, monthly_avg);
+            }
+        };
+    </script>
+
+</body>
+</html>

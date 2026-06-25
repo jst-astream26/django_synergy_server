@@ -1,0 +1,118 @@
+﻿<h3 class="text-lg font-semibold mb-2">
+    {% if is_edit %}Edit Plant Log{% else %}Add Manual Plant Log{% endif %}
+</h3>
+
+{% if message %}
+<div class="alert alert-success mb-2" confirmsuccess>
+    {{ message }}
+</div>
+{% endif %}
+
+<form hx-post="{% url 'logstats:composite_plantlog' %}"
+        hx-target="#plant-log-form"
+        hx-swap="innerHTML"
+        hx-trigger="submit">
+
+    {% csrf_token %}
+
+    <!-- Tabs -->
+    <ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item">
+            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#event">Event</button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#activity">Activity</button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#cause">Cause</button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#log">Log</button>
+        </li>
+    </ul>
+
+    <div class="tab-content border p-3 bg-white">
+
+        <!-- EVENT -->
+        <div class="tab-pane fade show active" id="event">
+            <div class="row g-3">
+                {{ event_form.event_type }}
+                {{ event_form.drive }}
+                {{ event_form.plc }}
+            </div>
+        </div>
+
+        <!-- ACTIVITY -->
+        <div class="tab-pane fade" id="activity">
+            <div class="row g-3">
+                {{ activity_form.department }}
+                {{ activity_form.activity_type }}
+            </div>
+        </div>
+
+        <!-- CAUSE -->
+        <div class="tab-pane fade" id="cause">
+            <div class="row g-3">
+                {{ cause_form.category }}
+                {{ cause_form.department }}
+            </div>
+        </div>
+
+        <!-- PLANT LOG -->
+        <div class="tab-pane fade" id="log">
+            <div class="row g-3">
+                {{ log_form.start_time }}
+                {{ log_form.end_time }}
+                {{ log_form.remarks }}
+            </div>
+        </div>
+
+    </div>
+
+    <div class="mt-3 text-end">
+        <button class="btn btn-primary">Save Log</button>
+    </div>
+
+</form>
+
+
+
+
+<!--<h3 class="text-lg font-semibold mb-2">
+    {% if is_edit %}
+    Edit Plant Log
+    {% else %}
+    Add Manual Plant Log
+    {% endif %}
+</h3>
+
+{% if message %}
+<div class="alert alert-success mb-2">
+    {{ message }}
+</div>
+{% endif %}-->
+<!--<form method="post"
+      action="{% if is_edit %}
+                  {% url 'logstats:plantlog_update' plantlog.id %}
+              {% else %}
+                  {% url 'logstats:plantlog_manual' shift.id %}
+              {% endif %}"
+      id="plantLogForm">
+
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    <div class="mt-3 flex gap-2">
+        <button type="submit"
+                class="btn btn-primary">
+            {% if is_edit %}Update{% else %}Save{% endif %}
+        </button>
+
+        <button type="button"
+                onclick="closeLogModal()"
+                class="btn btn-secondary">
+            Cancel
+        </button>
+    </div>
+</form>-->

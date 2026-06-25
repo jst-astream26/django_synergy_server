@@ -1,0 +1,59 @@
+﻿<style >
+:root {
+    --ai-primary: #1e3c72;
+    --ai-secondary: #2a5298;
+    --ai-surface: #ffffff;
+    --ai-muted: #f4f6f9;
+}
+
+body {
+    background: var(--ai-muted);
+}
+
+.page-header {
+    background: linear-gradient(135deg, #0d6efd, #0a58ca);
+    color: white;
+    border-radius: 12px;
+    padding: 18px 24px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+}
+
+.card-soft {
+    border: none;
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+}
+
+.ai-card {
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.08);
+}
+
+.ai-header {
+    background: linear-gradient(135deg, var(--ai-primary), var(--ai-secondary));
+    color: white;
+}
+
+.success-card {
+    background: #ffffff;
+    border-left: 5px solid #198754;
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+    animation: slideFadeIn 0.35s ease;
+}
+
+@keyframes slideFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+</style >

@@ -1,0 +1,161 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Company Documents</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+
+        .sidebar {
+            width: 20%;
+            background: #f8f9fa;
+            border-right: 1px solid #ddd;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .toolbar {
+            background: #eee;
+            padding: 5px;
+            border-bottom: 1px solid #ccc;
+        }
+
+            .toolbar button {
+                margin-right: 5px;
+                padding: 5px 10px;
+                cursor: pointer;
+            }
+
+        .preview {
+            flex-grow: 1;
+            overflow: hidden;
+        }
+
+        iframe, embed, video, audio, img {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- LEFT PANE -->
+        <div class="sidebar" id="sidebar">
+            {% for folder in folders %}
+            <div class="folder" onclick="toggleFolder(this)">📂 {{ folder.name }}</div>
+            <div class="children hidden">
+                {% for child in folder.children %}
+                {% include "sensors/folder_recursive.html" with node=child %}
+                {% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- RIGHT PANE -->
+        <div class="content">
+            <div class="toolbar">
+                <button onclick="zoomIn()">🔍+</button>
+                <button onclick="zoomOut()">🔍-</button>
+                <button onclick="printFile()">🖨️ Print</button>
+                <button onclick="downloadFile()">⬇️ Download</button>
+            </div>
+            <div class="preview" id="previewArea">
+                <iframe id="previewFrame" src=""></iframe>
+            </div>
+        </div>
+    </div>
+
+    <script>
+  let currentFile = "";
+  let currentZoom = 1;
+
+  function toggleFolder(el) {
+    let next = el.nextElementSibling;
+    if (next.classList.contains("hidden")) {
+      next.classList.remove("hidden");
+    } else {
+      next.classList.add("hidden");
+    }
+  }
+
+  function loadFile(path) {
+    currentFile = "/media/" + path;
+    const preview = document.getElementById("previewArea");
+    preview.innerHTML = ""; // clear previous
+
+    if (path.endsWith(".pdf")) {
+      preview.innerHTML = `<embed src="${currentFile}" type="application/pdf">`;
+    } else if (path.endsWith(".doc") || path.endsWith(".docx") ||
+               path.endsWith(".xls") || path.endsWith(".xlsx")) {
+      preview.innerHTML = `<iframe src="https://view.officeapps.live.com/op/embed.aspx?src=${window.location.origin}${currentFile}"></iframe>`;
+    } else if (path.endsWith(".mp4") || path.endsWith(".avi") || path.endsWith(".mov")) {
+      preview.innerHTML = `<video controls><source src="${currentFile}" type="video/mp4"></video>`;
+    } else if (path.endsWith(".mp3") || path.endsWith(".wav")) {
+      preview.innerHTML = `<audio controls><source src="${currentFile}" type="audio/mpeg"></audio>`;
+    } else if (path.endsWith(".jpg") || path.endsWith(".jpeg") || path.endsWith(".png") || path.endsWith(".svg")) {
+      preview.innerHTML = `<img src="${currentFile}" style="max-width:100%; max-height:100%;">`;
+    } else {
+      preview.innerHTML = `<iframe src="${currentFile}"></iframe>`;
+    }
+  }
+
+  function zoomIn() {
+    currentZoom += 0.1;
+    applyZoom();
+  }
+
+  function zoomOut() {
+    currentZoom = Math.max(0.1, currentZoom - 0.1);
+    applyZoom();
+  }
+
+  function applyZoom() {
+    const preview = document.querySelector("#previewArea > *");
+    if (preview) {
+      preview.style.transform = `scale(${currentZoom})`;
+      preview.style.transformOrigin = "0 0";
+    }
+  }
+
+  function printFile() {
+    if (!currentFile) return;
+    const win = window.open(currentFile, "_blank");
+    win.print();
+  }
+
+  function downloadFile() {
+    if (!currentFile) return;
+    const a = document.createElement("a");
+    a.href = currentFile;
+    a.download = currentFile.split("/").pop();
+    a.click();
+  }
+
+  // Auto-load default index.pdf
+  document.addEventListener("DOMContentLoaded", () => {
+    const firstPdf = document.querySelector('.file[data-file$="index.pdf"]');
+    if (firstPdf) {
+      loadFile(firstPdf.dataset.file);
+    }
+  });
+    </script>
+</body>
+</html>

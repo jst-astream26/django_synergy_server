@@ -1,0 +1,180 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Glass Fusion UI</title>
+    <style>
+        /* ===== Reset ===== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: "Segoe UI", Roboto, Arial, sans-serif;
+            background: linear-gradient(120deg, #0f2027, #203a43, #2c5364, #6a11cb, #2575fc );
+            background-size: 400% 400%;
+            animation: bgMove 20s ease infinite;
+            color: #fff;
+        }
+
+        @keyframes bgMove {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        /* ===== Glass Panel ===== */
+        .glass {
+            width: 90%;
+            max-width: 1000px;
+            padding: 30px;
+            border-radius: 20px;
+            background: linear-gradient( 135deg, rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.05) );
+            backdrop-filter: blur(18px) saturate(140%);
+            -webkit-backdrop-filter: blur(18px) saturate(140%);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35), inset 0 0 1px rgba(255, 255, 255, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+
+        .title {
+            text-align: center;
+            font-size: 1.6rem;
+            margin-bottom: 25px;
+            letter-spacing: 1px;
+        }
+
+        /* ===== Tile Grid ===== */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 20px;
+        }
+
+        /* ===== Glass Tile ===== */
+        .tile {
+            padding: 18px;
+            border-radius: 14px;
+            background: linear-gradient( 135deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.04) );
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* ===== Outline Button ===== */
+        .glass-btn {
+            width: 100%;
+            padding: 14px 10px;
+            text-align: center;
+            background: transparent;
+            border-radius: 10px;
+            font-size: 1rem;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            border: 8px solid #000; /* default pitch black */
+            color: #fff;
+            transition: all 0.25s ease;
+        }
+
+            .glass-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+            }
+
+        /* ===== States based on underline value ===== */
+        .state-0 {
+            border-color: #ff2b2b; /* red */
+        }
+
+        .state-1 {
+            border-color: #2bff7a; /* green */
+        }
+
+        .state-null {
+            border-color: #000; /* pitch black */
+        }
+
+        /* Small hint text */
+        .hint {
+            text-align: center;
+            margin-top: 18px;
+            font-size: 0.85rem;
+            opacity: 0.85;
+        }
+    </style>
+</head>
+<body>
+    <div class="glass">
+        <div class="title">Glass Fusion Control Panel</div>
+
+        <div class="grid">
+            <div class="tile">
+                <button class="glass-btn state-null" data-state="null">TILE 1</button>
+            </div>
+            <div class="tile">
+                <button class="glass-btn state-null" data-state="null">TILE 2</button>
+            </div>
+            <div class="tile">
+                <button class="glass-btn state-null" data-state="null">TILE 3</button>
+            </div>
+            <div class="tile">
+                <button class="glass-btn state-null" data-state="null">TILE 4</button>
+            </div>
+        </div>
+
+        <div class="hint">
+            Click a tile to cycle underline value → <b>null → 0 → 1</b>
+        </div>
+    </div>
+
+    <script>
+    /*
+      underline value logic:
+      null  -> pitch black outline
+      0     -> red outline
+      1     -> green outline
+    */
+
+    const buttons = document.querySelectorAll('.glass-btn');
+
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        let state = btn.getAttribute('data-state');
+
+        // remove previous state classes
+        btn.classList.remove('state-null', 'state-0', 'state-1');
+
+        if (state === 'null') {
+          state = '0';
+          btn.classList.add('state-0');
+        } else if (state === '0') {
+          state = '1';
+          btn.classList.add('state-1');
+        } else {
+          state = 'null';
+          btn.classList.add('state-null');
+        }
+
+        btn.setAttribute('data-state', state);
+      });
+    });
+    </script>
+</body>
+</html>

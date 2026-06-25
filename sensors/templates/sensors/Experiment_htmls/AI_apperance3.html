@@ -1,0 +1,234 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Neural Ops Dashboard</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: 'Inter', system-ui, sans-serif;
+            background: #05060a;
+            color: #e9ecf1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* ===== Layout ===== */
+        .app {
+            width: 94%;
+            max-width: 1280px;
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 28px;
+        }
+
+        /* ===== Sidebar ===== */
+        .sidebar {
+            background: linear-gradient(180deg, #0b0f1f, #0a0d18);
+            border-radius: 18px;
+            padding: 26px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+            box-shadow: 0 30px 70px rgba(0,0,0,0.7);
+        }
+
+        .brand {
+            font-size: 1.3rem;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            background: linear-gradient(90deg, #7f9cff, #36ffe0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav a {
+            display: block;
+            padding: 12px 14px;
+            margin-bottom: 6px;
+            border-radius: 10px;
+            text-decoration: none;
+            color: #b7bfdc;
+            font-size: 0.9rem;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+            .nav a.active,
+            .nav a:hover {
+                background: rgba(127,156,255,0.12);
+                color: #fff;
+            }
+
+        /* ===== Main ===== */
+        .main {
+            background: linear-gradient(180deg, #0b0f1a, #080a13);
+            border-radius: 22px;
+            padding: 28px 30px 34px;
+            box-shadow: 0 30px 70px rgba(0,0,0,0.7);
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 26px;
+        }
+
+            .topbar h1 {
+                font-size: 1.4rem;
+                font-weight: 600;
+            }
+
+        .status-pill {
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            background: rgba(54,255,224,0.15);
+            color: #36ffe0;
+        }
+
+        /* ===== Cards Grid ===== */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 22px;
+        }
+
+        .card {
+            background: #0f1326;
+            border-radius: 18px;
+            padding: 20px 20px 22px;
+            border: 1px solid rgba(255,255,255,0.06);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+            .card:hover {
+                transform: translateY(-6px);
+                box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+            }
+
+        .card-title {
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            opacity: 0.6;
+            margin-bottom: 14px;
+        }
+
+        /* ===== State Button ===== */
+        .state-btn {
+            width: 100%;
+            padding: 14px 12px;
+            border-radius: 12px;
+            background: #0a0d1c;
+            color: #fff;
+            font-size: 0.95rem;
+            cursor: pointer;
+            border: 2px solid #000;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .state-null {
+            border-color: #000;
+        }
+
+        .state-0 {
+            border-color: #ff3a3a;
+            box-shadow: 0 0 16px rgba(255,58,58,0.55);
+        }
+
+        .state-1 {
+            border-color: #3aff9a;
+            box-shadow: 0 0 18px rgba(58,255,154,0.6);
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 900px) {
+            .app {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="brand">NEURAL·OPS</div>
+            <nav class="nav">
+                <a class="active" href="#">Dashboard</a>
+                <a href="#">Pipelines</a>
+                <a href="#">Models</a>
+                <a href="#">Sensors</a>
+                <a href="#">Alerts</a>
+            </nav>
+        </aside>
+
+        <!-- Main -->
+        <main class="main">
+            <div class="topbar">
+                <h1>System Intelligence</h1>
+                <div class="status-pill">LIVE</div>
+            </div>
+
+            <div class="grid">
+                <div class="card">
+                    <div class="card-title">NODE A</div>
+                    <button class="state-btn state-null" data-state="null">INGESTION</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">NODE B</div>
+                    <button class="state-btn state-null" data-state="null">PROCESSING</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">NODE C</div>
+                    <button class="state-btn state-null" data-state="null">INFERENCE</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">NODE D</div>
+                    <button class="state-btn state-null" data-state="null">OUTPUT</button>
+                </div>
+            </div>
+        </main>
+
+    </div>
+
+    <script>
+    const buttons = document.querySelectorAll('.state-btn');
+
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        let state = btn.dataset.state;
+        btn.classList.remove('state-null', 'state-0', 'state-1');
+
+        if (state === 'null') {
+          btn.dataset.state = '0';
+          btn.classList.add('state-0');
+        } else if (state === '0') {
+          btn.dataset.state = '1';
+          btn.classList.add('state-1');
+        } else {
+          btn.dataset.state = 'null';
+          btn.classList.add('state-null');
+        }
+      });
+    });
+    </script>
+
+</body>
+</html>

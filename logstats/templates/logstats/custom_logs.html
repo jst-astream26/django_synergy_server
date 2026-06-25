@@ -1,0 +1,62 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Custom Logs</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <h2>Custom Log Analysis</h2>
+
+    <form method="post">
+        {% csrf_token %}
+        Start:
+        <input type="datetime-local" name="start_time" required>
+        End:
+        <input type="datetime-local" name="end_time" required>
+        <button>Load</button>
+    </form>
+
+    <hr>
+
+    <p><strong>Total Downtime:</strong> {{ total_downtime }} min</p>
+
+    <canvas id="deptChart" width="400" height="200"></canvas>
+
+    <table border="1" width="100%">
+        <tr>
+            <th>Time</th>
+            <th>Drive</th>
+            <th>Dept</th>
+            <th>Duration</th>
+        </tr>
+        {% for log in logs %}
+        <tr>
+            <td>{{ log.start_time }}</td>
+            <td>{{ log.drive.drive_name }}</td>
+            <td>{{ log.department_activity }}</td>
+            <td>{{ log.duration_minutes }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <button onclick="window.print()">🖨 Print</button>
+
+    <script>
+const ctx = document.getElementById('deptChart');
+new Chart(ctx, {
+    type: 'pie',
+    data: {
+        labels: [{% for c in charts %}'{{ c.dept }}',{% endfor %}],
+        datasets: [{
+            data: [{% for c in charts %}{{ c.minutes }},{% endfor %}],
+            backgroundColor: [
+                '#6366f1','#22c55e','#ef4444','#f59e0b','#06b6d4'
+            ]
+        }]
+    }
+});
+    </script>
+
+</body>
+</html>

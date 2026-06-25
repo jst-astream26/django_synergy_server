@@ -1,0 +1,531 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" style="display: none;">
+	<symbol id="icon-motor" viewBox="0 0 100 100">
+		<circle cx="50" cy="50" r="40" fill="currentColor" />
+	</symbol>
+
+	<symbol id="icon-pump" viewBox="0 0 100 100">
+		<rect x="20" y="20" width="60" height="60" fill="currentColor" />
+	</symbol>
+
+	<symbol id="icon-conveyor" viewBox="0 0 100 100">
+		<polygon points="10,90 50,10 90,90" fill="currentColor" />
+	</symbol>
+
+	<!-- Apron Feeder -->
+	<!--<symbol id="apronFeeder" viewBox="0 0 600 200">
+		<rect x="50" y="50" width="500" height="100" fill="#ccc" stroke="black" stroke-width="3" />
+		<rect x="90" y="140" width="420" height="10" fill="black" />
+		<rect x="90" y="70" width="420" height="10" fill="black" />
+		<g id="plates">
+			<rect x="100" y="80" width="40" height="50" class="plate" />
+			<rect x="160" y="80" width="40" height="50" class="plate" />
+		</g>
+	</symbol>-->
+
+	<symbol id="apronFeeder-big" width="600" height="200" viewBox="0 0 600 200" xmlns="http://www.w3.org/2000/svg">
+		<!-- Background Trench -->
+		<rect x="50" y="50" width="500" height="100" fill="#ccc" stroke="black" stroke-width="3" />
+
+		<!-- Apron Feeder Tracks -->
+		<rect x="90" y="140" width="420" height="10" fill="black" />
+		<rect x="90" y="70" width="420" height="10" fill="black" />
+
+		<!-- Conveyor Plates -->
+		<g id="plates" stroke="black" stroke-width="2">
+			<rect x="100" y="80" width="40" height="50" fill="gray">
+				<animateTransform attributeName="transform" type="translate"
+								  values="0,0; 60,0; 120,0; 180,0; 240,0; 300,0; 360,0; 0,0"
+								  dur="3s" repeatCount="indefinite"/>
+			</rect>
+			<rect x="160" y="80" width="40" height="50" fill="gray">
+				<animateTransform attributeName="transform" type="translate"
+								  values="0,0; 60,0; 120,0; 180,0; 240,0; 300,0; 360,0; 0,0"
+								  dur="3s" begin="0.2s" repeatCount="indefinite"/>
+			</rect>
+			<rect x="220" y="80" width="40" height="50" fill="gray">
+				<animateTransform attributeName="transform" type="translate"
+								  values="0,0; 60,0; 120,0; 180,0; 240,0; 300,0; 360,0; 0,0"
+								  dur="3s" begin="0.4s" repeatCount="indefinite"/>
+			</rect>
+			<rect x="280" y="80" width="40" height="50" fill="gray">
+				<animateTransform attributeName="transform" type="translate"
+								  values="0,0; 60,0; 120,0; 180,0; 240,0; 300,0; 360,0; 0,0"
+								  dur="3s" begin="0.6s" repeatCount="indefinite"/>
+			</rect>
+			<rect x="340" y="80" width="40" height="50" fill="gray">
+				<animateTransform attributeName="transform" type="translate"
+								  values="0,0; 60,0; 120,0; 180,0; 240,0; 300,0; 360,0; 0,0"
+								  dur="3s" begin="0.8s" repeatCount="indefinite"/>
+			</rect>
+			<rect x="400" y="80" width="40" height="50" fill="gray">
+				<animateTransform attributeName="transform" type="translate"
+								  values="0,0; 60,0; 120,0; 180,0; 240,0; 300,0; 360,0; 0,0"
+								  dur="3s" begin="1.0s" repeatCount="indefinite"/>
+			</rect>
+			<rect x="460" y="80" width="40" height="50" fill="gray">
+				<animateTransform attributeName="transform" type="translate"
+								  values="0,0; 60,0; 120,0; 180,0; 240,0; 300,0; 360,0; 0,0"
+								  dur="3s" begin="1.2s" repeatCount="indefinite"/>
+			</rect>
+		</g>
+	</symbol>
+
+	<symbol id="apronFeeder" width="300" height="100" viewBox="0 0 600 200" xmlns="http://www.w3.org/2000/svg">
+		<!-- Background Trench -->
+		<rect x="50" y="50" width="500" height="100" fill="#ccc" stroke="black" stroke-width="3" transform="scale(0.5)" />
+
+		<!-- Apron Feeder Tracks -->
+		<rect x="90" y="140" width="420" height="10" fill="black" transform="scale(0.5)" />
+		<rect x="90" y="70" width="420" height="10" fill="black" transform="scale(0.5)" />
+
+		<!-- Conveyor Plates -->
+		<g id="plates" stroke="black" stroke-width="2" transform="scale(0.5)">
+			<rect x="100" y="80" width="40" height="50" fill="gray">
+				<animateTransform attributeName="transform" type="translate"
+								  values="0,0; 60,0; 120,0; 180,0; 240,0; 300,0; 360,0; 0,0"
+								  dur="3s" repeatCount="indefinite"/>
+			</rect>
+			<rect x="160" y="80" width="40" height="50" fill="gray">
+				<animateTransform attributeName="transform" type="translate"
+								  values="0,0; 60,0; 120,0; 180,0; 240,0; 300,0; 360,0; 0,0"
+								  dur="3s" begin="0.2s" repeatCount="indefinite"/>
+			</rect>
+			<rect x="220" y="80" width="40" height="50" fill="gray">
+				<animateTransform attributeName="transform" type="translate"
+								  values="0,0; 60,0; 120,0; 180,0; 240,0; 300,0; 360,0; 0,0"
+								  dur="3s" begin="0.4s" repeatCount="indefinite"/>
+			</rect>
+			<rect x="280" y="80" width="40" height="50" fill="gray">
+				<animateTransform attributeName="transform" type="translate"
+								  values="0,0; 60,0; 120,0; 180,0; 240,0; 300,0; 360,0; 0,0"
+								  dur="3s" begin="0.6s" repeatCount="indefinite"/>
+			</rect>
+			<rect x="340" y="80" width="40" height="50" fill="gray">
+				<animateTransform attributeName="transform" type="translate"
+								  values="0,0; 60,0; 120,0; 180,0; 240,0; 300,0; 360,0; 0,0"
+								  dur="3s" begin="0.8s" repeatCount="indefinite"/>
+			</rect>
+			<rect x="400" y="80" width="40" height="50" fill="gray">
+				<animateTransform attributeName="transform" type="translate"
+								  values="0,0; 60,0; 120,0; 180,0; 240,0; 300,0; 360,0; 0,0"
+								  dur="3s" begin="1.0s" repeatCount="indefinite"/>
+			</rect>
+			<rect x="460" y="80" width="40" height="50" fill="gray">
+				<animateTransform attributeName="transform" type="translate"
+								  values="0,0; 60,0; 120,0; 180,0; 240,0; 300,0; 360,0; 0,0"
+								  dur="3s" begin="1.2s" repeatCount="indefinite"/>
+			</rect>
+		</g>
+	</symbol>
+
+
+	<symbol id="jaw-crusher-big" width="300" height="250" viewBox="0 0 300 250" xmlns="http://www.w3.org/2000/svg">
+		<!-- Outer Frame -->
+		<polygon points="50,50 250,50 200,200 100,200" fill="gray" stroke="black" stroke-width="3" />
+
+		<!-- Rotating Cone -->
+		<polygon points="120,60 180,60 160,180 140,180" fill="darkgray" stroke="black" stroke-width="3">
+			<animateTransform attributeName="transform" type="rotate"
+                              values="0,150,120; 5,150,120; -5,150,120; 0,150,120" dur="0.5s" repeatCount="indefinite" />
+		</polygon>
+
+		<!-- Rocks Falling In -->
+		<circle cx="150" cy="40" r="8" fill="brown">
+			<animateTransform attributeName="transform" type="translate"
+                              values="0,0; 0,10; 0,20; 0,30" dur="1s" repeatCount="indefinite" />
+		</circle>
+
+		<circle cx="140" cy="40" r="8" fill="brown">
+			<animateTransform attributeName="transform" type="translate"
+                              values="0,0; 0,10; 0,20; 0,30" dur="1s" begin="0.3s" repeatCount="indefinite" />
+		</circle>
+
+		<!-- Crushed Material Exiting -->
+		<circle cx="130" cy="200" r="5" fill="brown">
+			<animateTransform attributeName="transform" type="translate"
+                              values="0,0; 0,10; 0,20" dur="1s" repeatCount="indefinite" />
+		</circle>
+
+		<circle cx="170" cy="200" r="5" fill="brown">
+			<animateTransform attributeName="transform" type="translate"
+                              values="0,0; 0,10; 0,20" dur="1s" begin="0.3s" repeatCount="indefinite" />
+		</circle>
+
+	</symbol>
+
+	<symbol id="jaw-crusher" width="100" height="83.33" viewBox="0 0 300 250" xmlns="http://www.w3.org/2000/svg">
+		<!-- Outer Frame -->
+		<polygon points="50,50 250,50 200,200 100,200" fill="gray" stroke="black" stroke-width="3" transform="scale(0.3333)" />
+
+		<!-- Rotating Cone -->
+		<polygon points="120,60 180,60 160,180 140,180" fill="darkgray" stroke="black" stroke-width="3" transform="scale(0.3333)">
+			<animateTransform attributeName="transform" type="rotate"
+							  values="0,150,120; 5,150,120; -5,150,120; 0,150,120"
+							  dur="0.5s" repeatCount="indefinite" />
+		</polygon>
+
+		<!-- Rocks Falling In -->
+		<circle cx="150" cy="40" r="8" fill="brown" transform="scale(0.3333)">
+			<animateTransform attributeName="transform" type="translate"
+							  values="0,0; 0,10; 0,20; 0,30"
+							  dur="1s" repeatCount="indefinite" />
+		</circle>
+
+		<circle cx="140" cy="40" r="8" fill="brown" transform="scale(0.3333)">
+			<animateTransform attributeName="transform" type="translate"
+							  values="0,0; 0,10; 0,20; 0,30"
+							  dur="1s" begin="0.3s" repeatCount="indefinite" />
+		</circle>
+
+		<!-- Crushed Material Exiting -->
+		<circle cx="130" cy="200" r="5" fill="brown" transform="scale(0.3333)">
+			<animateTransform attributeName="transform" type="translate"
+							  values="0,0; 0,10; 0,20"
+							  dur="1s" repeatCount="indefinite" />
+		</circle>
+
+		<circle cx="170" cy="200" r="5" fill="brown" transform="scale(0.3333)">
+			<animateTransform attributeName="transform" type="translate"
+							  values="0,0; 0,10; 0,20"
+							  dur="1s" begin="0.3s" repeatCount="indefinite" />
+		</circle>
+	</symbol>
+
+
+
+	<!-- Belt Conveyor -->
+	<symbol id="beltConveyor" viewBox="0 0 400 100">
+		<rect x="50" y="40" width="300" height="20" fill="gray" />
+	</symbol>
+
+	<!-- Crusher -->
+	<symbol id="jawCrusher" viewBox="0 0 200 200">
+		<circle cx="100" cy="100" r="50" fill="red" />
+	</symbol>
+
+	<!-- Screen -->
+	<symbol id="vibratingScreen" viewBox="0 0 300 200">
+		<rect x="50" y="50" width="200" height="100" fill="blue" />
+	</symbol>
+	
+</svg>
+
+<svg id="iconDefs" style="display: none;" xmlns="http://www.w3.org/2000/svg">
+	<defs>
+		<symbol id="apronFeeder" width="300" height="100" viewBox="0 0 600 200">
+			<!-- Background Trench -->
+			<rect x="50" y="50" width="500" height="100" fill="#ccc" stroke="black" stroke-width="3" />
+
+			<!-- Apron Feeder Tracks -->
+			<rect x="90" y="140" width="420" height="10" fill="black" />
+			<rect x="90" y="70" width="420" height="10" fill="black" />
+
+			<!-- Conveyor Plates -->
+			<g id="plates" stroke="black" stroke-width="2">
+				<rect class="plate" x="100" y="80" width="40" height="50" fill="gray">
+					<animateTransform class="anim" attributeName="transform" type="translate"
+									  values="0,0; 20,0; 0,0"
+									  dur="2s" repeatCount="indefinite" />
+				</rect>
+				<rect class="plate" x="160" y="80" width="40" height="50" fill="gray">
+					<animateTransform class="anim" attributeName="transform" type="translate"
+									  values="0,0; 20,0; 0,0"
+									  dur="2s" begin="0.2s" repeatCount="indefinite" />
+				</rect>
+				<rect class="plate" x="220" y="80" width="40" height="50" fill="gray">
+					<animateTransform class="anim" attributeName="transform" type="translate"
+									  values="0,0; 20,0; 0,0"
+									  dur="2s" begin="0.4s" repeatCount="indefinite" />
+				</rect>
+				<rect class="plate" x="280" y="80" width="40" height="50" fill="gray">
+					<animateTransform class="anim" attributeName="transform" type="translate"
+									  values="0,0; 20,0; 0,0"
+									  dur="2s" begin="0.6s" repeatCount="indefinite" />
+				</rect>
+				<rect class="plate" x="340" y="80" width="40" height="50" fill="gray">
+					<animateTransform class="anim" attributeName="transform" type="translate"
+									  values="0,0; 20,0; 0,0"
+									  dur="2s" begin="0.8s" repeatCount="indefinite" />
+				</rect>
+				<rect class="plate" x="400" y="80" width="40" height="50" fill="gray">
+					<animateTransform class="anim" attributeName="transform" type="translate"
+									  values="0,0; 20,0; 0,0"
+									  dur="2s" begin="1.0s" repeatCount="indefinite" />
+				</rect>
+				<rect class="plate" x="460" y="80" width="40" height="50" fill="gray">
+					<animateTransform class="anim" attributeName="transform" type="translate"
+									  values="0,0; 20,0; 0,0"
+									  dur="2s" begin="1.2s" repeatCount="indefinite" />
+				</rect>
+			</g>
+
+			<!-- Status Tag for External Control -->
+			<text id="statusText" x="10" y="190" font-size="20" fill="black">Status: Running</text>
+
+			<script type="application/ecmascript">
+				function toggleAnimation(state) {
+				const statusText = document.getElementById("statusText");
+				if (!statusText) return;  // Avoid errors if the element isn't available
+
+				statusText.textContent = state ? "Status: Running" : "Status: Stopped";
+				document.querySelectorAll("use[xlink\\:href='#apronFeeder']").forEach(useElement => {
+				let plates = document.querySelectorAll(".plate");
+				let animations = document.querySelectorAll(".anim");
+
+				if (state) {
+				animations.forEach(anim => anim.setAttribute("repeatCount", "indefinite"));
+				plates.forEach(plate => plate.setAttribute("fill", "green"));
+				} else {
+				animations.forEach(anim => anim.removeAttribute("repeatCount"));
+				plates.forEach(plate => plate.setAttribute("fill", "red"));
+				}
+				});
+				}
+			</script>
+
+		</symbol>
+
+		<symbol id="jaw-crusher" width="300" height="200" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+			<!-- Fixed Jaw -->
+			<polygon class="plate" points="80,50 120,180 100,180 60,50" fill="gray" stroke="black" stroke-width="3" />
+
+			<!-- Moving Jaw -->
+			<polygon class="plate" points="220,50 180,180 160,180 200,50" fill="gray" stroke="black" stroke-width="3">
+				<animateTransform class="anim" attributeName="transform" type="translate"
+								  values="0,0; -3,0; 3,0; 0,0"
+								  dur="0.5s" repeatCount="indefinite" />
+			</polygon>
+
+			<!-- Rocks (Material Falling and Getting Crushed) -->
+			<g id="plates">
+				<circle class="plates" cx="140" cy="40" r="8" fill="brown">
+					<animateTransform class="anim" attributeName="transform" type="translate"
+									  values="0,0; 0,10; 0,20; 0,30; 0,40"
+									  dur="1s" repeatCount="indefinite" />
+				</circle>
+
+				<circle class="plates" cx="160" cy="40" r="8" fill="brown">
+					<animateTransform class="anim" attributeName="transform" type="translate"
+									  values="0,0; 0,10; 0,20; 0,30; 0,40"
+									  dur="1s" begin="0.3s" repeatCount="indefinite" />
+				</circle>
+
+				<circle class="plates" cx="150" cy="40" r="8" fill="brown">
+					<animateTransform class="anim" attributeName="transform" type="translate"
+									  values="0,0; 0,10; 0,20; 0,30; 0,40"
+									  dur="1s" begin="0.6s" repeatCount="indefinite" />
+				</circle>
+			</g>
+
+			<!-- Status Tag -->
+			<text id="statusText" x="10" y="190" font-size="12" fill="black">Status: Running</text>
+
+			<script type="application/ecmascript">
+				function toggleAnimation(state) {
+				const statusText = document.getElementById("statusText");
+				if (!statusText) return;
+
+				statusText.textContent = state ? "Status: Running" : "Status: Stopped";
+				document.querySelectorAll("use[xlink\\:href='#jaw-crusher']").forEach(useElement => {
+				let plates = document.querySelectorAll(".plates");
+				let animations = document.querySelectorAll(".anim");
+
+				if (state) {
+				animations.forEach(anim => anim.setAttribute("repeatCount", "indefinite"));
+				plates.forEach(plate => plate.setAttribute("fill", "brown"));
+				} else {
+				animations.forEach(anim => anim.removeAttribute("repeatCount"));
+				plates.forEach(plate => plate.setAttribute("fill", "red"));
+				}
+				});
+				}
+			</script>
+		</symbol>
+
+		<symbol id="cone-crusher" width="300" height="250" viewBox="0 0 300 250" xmlns="http://www.w3.org/2000/svg">
+			<!-- Outer Frame -->
+			<polygon class="plates" points="50,50 250,50 200,200 100,200" fill="gray" stroke="black" stroke-width="3" />
+
+			<!-- Moving Parts -->
+			<g class="plates">
+				<!-- Rotating Jaw -->
+				<polygon class="plate" points="120,60 180,60 160,180 140,180" fill="darkgray" stroke="black" stroke-width="3">
+					<animateTransform class="anim" attributeName="transform" type="rotate"
+									  values="0,150,120; 5,150,120; -5,150,120; 0,150,120"
+									  dur="0.5s" repeatCount="indefinite" />
+				</polygon>
+
+				<!-- Rocks Falling In -->
+				<circle class="plates" cx="150" cy="40" r="8" fill="brown">
+					<animateTransform class="anim" attributeName="transform" type="translate"
+									  values="0,0; 0,10; 0,20; 0,30"
+									  dur="1s" repeatCount="indefinite" />
+				</circle>
+
+				<circle class="plates" cx="140" cy="40" r="8" fill="brown">
+					<animateTransform class="anim" attributeName="transform" type="translate"
+									  values="0,0; 0,10; 0,20; 0,30"
+									  dur="1s" begin="0.3s" repeatCount="indefinite" />
+				</circle>
+
+				<!-- Crushed Material Exiting -->
+				<circle class="plates" cx="130" cy="200" r="5" fill="brown">
+					<animateTransform class="anim" attributeName="transform" type="translate"
+									  values="0,0; 0,10; 0,20"
+									  dur="1s" repeatCount="indefinite" />
+				</circle>
+
+				<circle class="plates" cx="170" cy="200" r="5" fill="brown">
+					<animateTransform class="anim" attributeName="transform" type="translate"
+									  values="0,0; 0,10; 0,20"
+									  dur="1s" begin="0.3s" repeatCount="indefinite" />
+				</circle>
+			</g>
+
+			<!-- Status Tag for External Control -->
+			<text id="statusText" x="10" y="240" font-size="20" fill="black">Status: Running</text>
+
+			<script type="application/ecmascript">
+				function toggleAnimation(state) {
+				const statusText = document.getElementById("statusText");
+				if (!statusText) return;  // Avoid errors if the element isn't available
+
+				statusText.textContent = state ? "Status: Running" : "Status: Stopped";
+				document.querySelectorAll("use[xlink\\:href='#jaw-crusher']").forEach(useElement => {
+				let plates = document.querySelectorAll(".plates");
+				let animations = document.querySelectorAll(".anim");
+
+				if (state) {
+				animations.forEach(anim => anim.setAttribute("repeatCount", "indefinite"));
+				plates.forEach(plate => plate.setAttribute("fill", "green"));
+				} else {
+				animations.forEach(anim => anim.removeAttribute("repeatCount"));
+				plates.forEach(plate => plate.setAttribute("fill", "red"));
+				}
+				});
+				}
+			</script>
+		</symbol>
+
+		<symbol id="beltConveyor" width="300" height="100" viewBox="0 0 300 100" xmlns="http://www.w3.org/2000/svg">
+			<!-- Conveyor Belt -->
+			<rect class="plate" x="20" y="40" width="260" height="20" fill="black" />
+
+			<!-- Rollers -->
+			<g id="plates" stroke="black" stroke-width="2">
+				<circle class="plate" cx="30" cy="50" r="10" fill="gray" />
+				<circle class="plate" cx="270" cy="50" r="10" fill="gray" />
+			</g>
+
+			<!-- Moving Material -->
+			<g id="plates">
+				<circle class="plates" cx="80" cy="35" r="5" fill="brown">
+					<animateTransform class="anim" attributeName="transform" type="translate"
+									  values="0,0; 20,0; 40,0"
+									  dur="2s" repeatCount="indefinite" />
+				</circle>
+				<circle class="plates" cx="100" cy="35" r="5" fill="brown">
+					<animateTransform class="anim" attributeName="transform" type="translate"
+									  values="0,0; 20,0; 40,0"
+									  dur="2s" begin="0.2s" repeatCount="indefinite" />
+				</circle>
+				<circle class="plates" cx="120" cy="35" r="5" fill="brown">
+					<animateTransform class="anim" attributeName="transform" type="translate"
+									  values="0,0; 20,0; 40,0"
+									  dur="2s" begin="0.4s" repeatCount="indefinite" />
+				</circle>
+			</g>
+
+			<!-- Status Tag -->
+			<text id="statusText" x="10" y="90" font-size="12" fill="black">Status: Running</text>
+
+			<script type="application/ecmascript">
+				function toggleAnimation(state) {
+				const statusText = document.getElementById("statusText");
+				if (!statusText) return;
+
+				statusText.textContent = state ? "Status: Running" : "Status: Stopped";
+				document.querySelectorAll("use[xlink\\:href='#conveyor-belt']").forEach(useElement => {
+				let plates = document.querySelectorAll(".plates");
+				let animations = document.querySelectorAll(".anim");
+
+				if (state) {
+				animations.forEach(anim => anim.setAttribute("repeatCount", "indefinite"));
+				plates.forEach(plate => plate.setAttribute("fill", "green"));
+				} else {
+				animations.forEach(anim => anim.removeAttribute("repeatCount"));
+				plates.forEach(plate => plate.setAttribute("fill", "red"));
+				}
+				});
+				}
+			</script>
+		</symbol>
+
+		<symbol id="vibratingScreen" width="200" height="150" viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+			<!-- Base Support -->
+			<line class="plates" x1="30" y1="130" x2="170" y2="130" stroke="black" stroke-width="3" />
+
+			<!-- Inclined Vibrating Screen -->
+			<polygon class="plate" points="50,50 150,70 140,120 40,100" fill="gray" stroke="black" stroke-width="3">
+				<animateTransform class="anim" attributeName="transform" type="translate"
+								  values="0,0; 0,-3; 0,3; 0,0"
+								  dur="0.3s" repeatCount="indefinite" />
+			</polygon>
+
+			<!-- Particles Moving on Screen -->
+			<g id="plates">
+				<circle class="plates" cx="90" cy="60" r="5" fill="brown">
+					<animateTransform class="anim" attributeName="transform" type="translate"
+									  values="0,0; 5,5; 10,10; 15,15"
+									  dur="0.6s" repeatCount="indefinite" />
+				</circle>
+
+				<circle class="plates" cx="110" cy="65" r="5" fill="brown">
+					<animateTransform class="anim" attributeName="transform" type="translate"
+									  values="0,0; 5,5; 10,10; 15,15"
+									  dur="0.6s" begin="0.2s" repeatCount="indefinite" />
+				</circle>
+			</g>
+
+			<!-- Springs (Flexing to Show Vibration) -->
+			<line class="plates" x1="50" y1="120" x2="50" y2="135" stroke="black" stroke-width="3">
+				<animateTransform class="anim" attributeName="transform" type="translate"
+								  values="0,0; 0,-2; 0,2; 0,0"
+								  dur="0.3s" repeatCount="indefinite" />
+			</line>
+			<line class="plates" x1="140" y1="125" x2="140" y2="135" stroke="black" stroke-width="3">
+				<animateTransform class="anim" attributeName="transform" type="translate"
+								  values="0,0; 0,-2; 0,2; 0,0"
+								  dur="0.3s" repeatCount="indefinite" />
+			</line>
+
+			<!-- Status Tag -->
+			<text id="statusText" x="10" y="145" font-size="12" fill="black">Status: Running</text>
+
+			<script type="application/ecmascript">
+				function toggleAnimation(state) {
+				const statusText = document.getElementById("statusText");
+				if (!statusText) return;
+
+				statusText.textContent = state ? "Status: Running" : "Status: Stopped";
+				document.querySelectorAll("use[xlink\\:href='#vibrating-screen']").forEach(useElement => {
+				let plates = document.querySelectorAll(".plates");
+				let animations = document.querySelectorAll(".anim");
+
+				if (state) {
+				animations.forEach(anim => anim.setAttribute("repeatCount", "indefinite"));
+				plates.forEach(plate => plate.setAttribute("fill", "brown"));
+				} else {
+				animations.forEach(anim => anim.removeAttribute("repeatCount"));
+				plates.forEach(plate => plate.setAttribute("fill", "red"));
+				}
+				});
+				}
+			</script>
+		</symbol>
+
+		<!-- Add more symbols here if needed -->
+
+	</defs>
+</svg>

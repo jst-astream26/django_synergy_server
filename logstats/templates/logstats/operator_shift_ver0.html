@@ -1,0 +1,105 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Shift Log</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            background: #f9fafb;
+            font-family: Inter, Arial;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 8px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #eef2ff;
+        }
+
+        .readonly {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .timer {
+            font-weight: bold;
+            color: #dc2626;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Shift {{ shift.shift }} | {{ shift.date }}</h2>
+    <p>Operators: {{ shift.operator_1 }} {% if shift.operator_2 %}, {{ shift.operator_2 }}{% endif %}</p>
+
+    <hr>
+
+    <!-- Shift KPIs -->
+    <div>
+        <strong>Trip A:</strong> {{ shift.trip_a_line }}
+        <strong>Trip B:</strong> {{ shift.trip_b_line }}
+        <strong>Total Trips:</strong> {{ shift.total_trips }}
+        <strong>Total Downtime:</strong> {{ total_downtime }} min
+    </div>
+
+    <hr>
+
+    <table>
+        <tr>
+            <th>Start</th>
+            <th>End</th>
+            <th>Drive</th>
+            <th>Dept</th>
+            <th>Cause</th>
+            <th>Duration (min)</th>
+        </tr>
+
+        {% for log in plant_logs %}
+        <tr>
+            <td>{{ log.start_time|date:"H:i:s" }}</td>
+            <td>
+                {% if log.end_time %}
+                {{ log.end_time|date:"H:i:s" }}
+                {% else %}
+                <span class="timer">ONGOING</span>
+                {% endif %}
+            </td>
+            <td>{{ log.drive.drive_name }}</td>
+            <td>{{ log.department_activity }}</td>
+            <td>
+                {% if not readonly %}
+                <form method="post">
+                    {% csrf_token %}
+                    <select name="cause">
+                        {% for c in log.drive.causechoice_set.all %}
+                        <option value="{{ c.id }}">{{ c.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <button>Save</button>
+                </form>
+                {% else %}
+                {{ log.cause }}
+                {% endif %}
+            </td>
+            <td>{{ log.duration_minutes }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    {% if not readonly %}
+    <p><em>Editable until shift end</em></p>
+    {% else %}
+    <p><strong>Shift Locked by Supervisor</strong></p>
+    {% endif %}
+
+    <button onclick="window.print()">🖨 Print Shift Log</button>
+
+</body>
+</html>

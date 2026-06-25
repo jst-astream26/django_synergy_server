@@ -1,0 +1,903 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Operator Shift Log</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link rel="stylesheet" href="{% static 'css/operator_shift_st.css' %}">
+
+    <!--<meta name="csrf-token" content="{{ csrf_token }}">-->
+    <!--<script>
+        $.ajaxSetup({
+            headers: {
+                "X-CSRFToken": document
+                    .querySelector('meta[name="csrf-token"]')
+                    .getAttribute('content')
+            }
+        });
+    </script>-->
+    <!--<style>
+        /* ===============================
+           BASE LAYOUT (UNCHANGED)
+        =============================== */
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f8fafc;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg,#1e3a8a,#2563eb);
+            color: white;
+            padding: 18px;
+            border-radius: 12px;
+        }
+
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .tab {
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: white;
+            border: 2px solid #e5e7eb;
+            cursor: pointer;
+            min-width: 160px;
+        }
+
+            .tab.active-log {
+                border: 2px dashed #f59e0b;
+                animation: blink 1.2s infinite;
+            }
+
+        @keyframes blink {
+            0% {
+                box-shadow: 0 0 0 0 rgba(245,158,11,0.5);
+            }
+
+            50% {
+                box-shadow: 0 0 0 6px rgba(245,158,11,0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(245,158,11,0);
+            }
+        }
+
+        .log-panel {
+            margin-top: 20px;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+        }
+
+        /* ===============================
+           INLINE UNITS
+        =============================== */
+
+        .input-unit {
+            position: relative;
+        }
+
+            .input-unit input {
+                padding-right: 30px;
+            }
+
+            .input-unit::after {
+                content: attr(data-unit);
+                position: absolute;
+                right: 8px;
+                top: 50%;
+                transform: translateY(-50%);
+                font-size: 11px;
+                color: #777;
+                pointer-events: none;
+            }
+
+        /* ===============================
+           BUTTONS / FOOTER
+        =============================== */
+
+        button {
+            background: #2563eb;
+            color: white;
+            height: 30px;
+            padding: 0 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .footer {
+            margin-top: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .signature {
+            border: 2px dashed #94a3b8;
+            width: 220px;
+            height: 80px;
+            border-radius: 10px;
+            text-align: center;
+            line-height: 80px;
+            color: #64748b;
+        }
+
+        .locked-banner {
+            font-size: 11px;
+            font-weight: 600;
+            color: #b71c1c;
+            text-align: center;
+        }
+        .active-log {
+            background: #ffe6e6;
+            border-left: 4px solid red;
+        }
+
+        .log-entry textarea {
+            width: 100%;
+            resize: vertical;
+        }
+
+        .tabs .tab {
+            cursor: pointer;
+            padding: 6px;
+        }
+
+        .kpi-dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        /* Section titles */
+        .section-title {
+            margin-bottom: 12px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        /* ---------- Line KPI Tables ---------- */
+
+        .line-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .line-kpi-table {
+            background: #fff;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+            .line-kpi-table h5 {
+                margin-bottom: 10px;
+                font-weight: 600;
+            }
+
+            .line-kpi-table table {
+                width: 100%;
+                border-collapse: collapse;
+            }
+
+            .line-kpi-table th,
+            .line-kpi-table td {
+                padding: 6px 4px;
+                font-size: 14px;
+            }
+
+            .line-kpi-table th {
+                text-align: left;
+                color: #555;
+            }
+
+        /* ---------- Shift KPI Cards ---------- */
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 18px;
+        }
+
+        .util-card {
+            background: #fff;
+            border-radius: 10px;
+            padding: 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+            .util-card h5 {
+                font-size: 13px;
+                margin-bottom: 6px;
+            }
+
+            .util-card input {
+                width: 100%;
+                padding: 8px;
+                border-radius: 6px;
+                border: 1px solid #ddd;
+            }
+
+                .util-card input[readonly] {
+                    background: #f5f5f5;
+                }
+
+        .btn-save {
+            margin-top: 16px;
+            padding: 10px 18px;
+            background: #2c7be5;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .locked-banner {
+            margin-top: 15px;
+            padding: 10px;
+            background: #ffecec;
+            color: #c62828;
+            border-left: 4px solid #c62828;
+            border-radius: 6px;
+        }
+
+        .plant-log-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .plant-log-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 14px 16px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+
+        /* ---------- Rows ---------- */
+
+        .log-row {
+            display: grid;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .log-summary {
+            grid-template-columns: repeat(4, 1fr) auto;
+            margin-bottom: 10px;
+        }
+
+        .log-details {
+            grid-template-columns: 1fr;
+        }
+
+        /* ---------- Cells ---------- */
+
+        .log-cell label {
+            font-size: 11px;
+            color: #777;
+            display: block;
+        }
+
+        .log-cell span {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        /* ---------- Form ---------- */
+
+        .cause-form {
+            display: grid;
+            grid-template-columns: 220px 1fr auto;
+            gap: 10px;
+        }
+
+            .cause-form select,
+            .cause-form textarea {
+                width: 100%;
+                padding: 8px;
+                border-radius: 6px;
+                border: 1px solid #ccc;
+                font-size: 13px;
+            }
+
+        .readonly-cause {
+            background: #f6f6f6;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+
+        /* ---------- Buttons ---------- */
+
+        .btn-edit {
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid #2c7be5;
+            background: transparent;
+            color: #2c7be5;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .btn-save {
+            padding: 8px 14px;
+            background: #2c7be5;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+
+    </style>-->
+
+</head>
+
+<body>
+    <div class="header">
+        <h2>Shift {{ shift.shift }} | {{ shift.date }}</h2>
+        <div class="meta">
+            Operators: {{ shift.operator_1 }}{% if shift.operator_2 %}, {{ shift.operator_2 }}{% endif %}
+            &nbsp; | &nbsp; Supervisor: {{ shift.supervisor }}
+            &nbsp; | &nbsp; Time: {{ now|date:"H:i" }}
+        </div>
+    </div>
+
+    <div class="kpi-dashboard">
+
+        <!-- ================= LINE KPIs ================= -->
+        <div class="line-kpi-section">
+
+            <h4 class="section-title">Line KPIs</h4>
+
+            <div class="line-kpi-grid">
+
+                <!-- Line A -->
+                <div class="line-kpi-table">
+                    <h5>Line A</h5>
+                    <table>
+                        <tr>
+                            <th>Run Time</th>
+                            <td>{{ shift.total_run_time_min_A }} min</td>
+                        </tr>
+                        <tr>
+                            <th>Down Time</th>
+                            <td>{{ shift.total_down_time_min_A }} min</td>
+                        </tr>
+                        <tr>
+                            <th>Availability</th>
+                            <td>{{ shift.availability_percent_A|floatformat:1 }}%</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <!-- Line B -->
+                <div class="line-kpi-table">
+                    <h5>Line B</h5>
+                    <table>
+                        <tr>
+                            <th>Run Time</th>
+                            <td>{{ shift.total_run_time_min_B }} min</td>
+                        </tr>
+                        <tr>
+                            <th>Down Time</th>
+                            <td>{{ shift.total_down_time_min_B }} min</td>
+                        </tr>
+                        <tr>
+                            <th>Availability</th>
+                            <td>{{ shift.availability_percent_B|floatformat:1 }}%</td>
+                        </tr>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ================= SHIFT KPI FORM ================= -->
+        <div class="shift-kpi-section">
+
+            <h4 class="section-title">Shift KPIs</h4>
+
+            <form id="shift-kpi-form">
+                {% csrf_token %}
+
+                <div class="kpi-grid">
+
+                    <div class="util-card">
+                        <h5>Trip A Line</h5>
+                        <input name="trip_a_line"
+                               type="number"
+                               value="{{ shift.trip_a_line|default:0 }}"
+                               {% if shift.is_locked %}readonly{% endif %}>
+                    </div>
+
+                    <div class="util-card">
+                        <h5>Trip B Line</h5>
+                        <input name="trip_b_line"
+                               type="number"
+                               value="{{ shift.trip_b_line|default:0 }}"
+                               {% if shift.is_locked %}readonly{% endif %}>
+                    </div>
+
+                    <div class="util-card">
+                        <h5>Total Trips</h5>
+                        <input value="{{ shift.total_trips }}" readonly>
+                    </div>
+
+                    <div class="util-card">
+                        <h5>Raw Water Level</h5>
+                        <input name="raw_water_level"
+                               value="{{ shift.raw_water_level }}"
+                               {% if shift.is_locked %}readonly{% endif %}>
+                    </div>
+
+                    <div class="util-card">
+                        <h5>Drinking Water Level</h5>
+                        <input name="drinking_water_level"
+                               value="{{ shift.drinking_water_level }}"
+                               {% if shift.is_locked %}readonly{% endif %}>
+                    </div>
+
+                    <div class="util-card">
+                        <h5>Dumpers Count</h5>
+                        <input name="dumpers_count"
+                               value="{{ shift.dumpers_count }}"
+                               {% if shift.is_locked %}readonly{% endif %}>
+                    </div>
+
+                </div>
+
+                {% if not shift.is_locked %}
+                <button class="btn-save" type="submit">Save Shift KPIs</button>
+                {% else %}
+                <div class="locked-banner">Shift Locked</div>
+                {% endif %}
+            </form>
+
+        </div>
+
+    </div>
+
+    <div class="plant-log-cards">
+
+        {% for log in plant_logs %}
+        <div class="plant-log-card" data-log-id="{{ log.id }}">
+
+            <!-- ===== ROW 1 : SUMMARY ===== -->
+            <div class="log-row log-summary">
+
+                <div class="log-cell">
+                    <label>Event</label>
+                    <span>{{ log.event|default:"-" }}</span>
+                </div>
+
+                <div class="log-cell">
+                    <label>Start</label>
+                    <span>{{ log.start_time|date:"H:i" }}</span>
+                </div>
+
+                <div class="log-cell">
+                    <label>End</label>
+                    <span>
+                        {% if log.end_time %}
+                        {{ log.end_time|date:"H:i" }}
+                        {% else %}
+                        Running
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div class="log-cell">
+                    <label>Asset State</label>
+                    <span>
+                        {% if log.drive %}
+                        Drive: {{ log.asset_state.drive.name }}
+                        {% elif log.plc %}
+                        PLC: {{ log.asset_state.plc.plc_name }}
+                        {% else %}
+                        Misc
+                        {% endif %}
+                    </span>
+                </div>
+
+                <!--{% if not shift.is_locked %}
+                <div class="log-cell log-action">
+                    <button type="button"
+                            class="btn-edit"
+                            data-url="{% url 'logstats:plantlog_edit_partial' log.id %}"
+                            onclick="openEditModal(this)">
+                        Edit
+                    </button>
+                </div>
+                {% endif %}-->
+
+            </div>
+
+            <!-- ===== ROW 2 : CAUSE & REMARKS ===== -->
+            <!--<div class="log-row log-details">
+
+                {% if not shift.is_locked %}
+                <form class="cause-form" data-log-id="{{ log.id }}">
+
+                    <select name="cause">
+                        <option value="">-- Select Cause --</option>
+
+                        {% if log.drive %}
+                        {% for c in log.drive.cause_choices.all %}
+                        <option value="{{ c.id }}" {% if log.cause_id == c.id %}selected{% endif %}>
+                            {{ c.description }}
+                        </option>
+                        {% endfor %}
+                        {% elif log.plc %}
+                        {% for c in log.plc.cause_choices.all %}
+                        <option value="{{ c.id }}" {% if log.cause_id == c.id %}selected{% endif %}>
+                            {{ c.description }}
+                        </option>
+                        {% endfor %}
+                        {% else %}
+                        {% for c in misc_causes %}
+                        <option value="{{ c.id }}" {% if log.cause_id == c.id %}selected{% endif %}>
+                            {{ c.description }}
+                        </option>
+                        {% endfor %}
+                        {% endif %}
+                    </select>
+
+                    <textarea name="cause_remarks"
+                              rows="2"
+                              placeholder="Remarks / details">{{ log.cause_remarks }}</textarea>
+
+                    <button type="submit" class="btn-save">Save</button>
+
+                </form>
+                {% else %}
+                <div class="readonly-cause">
+                    <strong>Cause:</strong> {{ log.cause.description|default:"-" }}<br>
+                    <strong>Remarks:</strong> {{ log.cause_remarks|default:"-" }}
+                </div>
+                {% endif %}
+
+            </div>-->
+
+        </div>
+        {% endfor %}
+
+    </div>
+
+
+    <!--<div class="toolbar">
+        <button class="open-log-form btn btn-sm btn-primary"
+                data-open="event">
+            + Event
+        </button>
+
+        <button class="open-log-form btn btn-sm btn-secondary"
+                data-open="activity">
+            + Activity
+        </button>
+
+        <button class="open-log-form btn btn-sm btn-warning"
+                data-open="misc">
+            + Misc
+        </button>
+
+        <button id="openManualLog"
+                data-url="{% url 'logstats:plantlog_manual' shift.id %}"
+                class="btn btn-primary">
+            ➕ Add Manual Log
+        </button>
+    </div>-->
+
+
+    <!--<div id="logModal" class="hidden fixed inset-0 bg-black bg-opacity-40">
+        <div class="bg-white max-w-xl mx-auto mt-20 p-4 rounded">
+            <div id="modal-content"></div>
+
+            <button onclick="closeLogModal()" class="mt-2">
+                Close
+            </button>
+        </div>
+    </div>-->
+
+    <!--<div id="editModal" class="modal" style="display:none;">
+        <div class="modal-content">
+            <span onclick="closeEditModal()" class="close">&times;</span>
+            <div id="editModalBody"></div>
+        </div>
+    </div>-->
+
+
+    <!-- ----------- FOOTER ----------- -->
+    <div class="footer">
+        <div class="signature">Supervisor Signature</div>
+        <button onclick="window.print()">🖨 Print</button>
+    </div>
+
+    <script>
+        function openEditModal(btn) {
+            const url = btn.dataset.url;
+
+            fetch(url)
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById("editModalBody").innerHTML = html;
+                    document.getElementById("editModal").style.display = "block";
+                })
+                .catch(err => console.error(err));
+        }
+
+        function closeEditModal() {
+            document.getElementById("editModal").style.display = "none";
+        }
+    </script>
+
+    <script>
+        $(document).on("submit", "#plantLogEditForm", function (e) {
+            e.preventDefault();
+
+            const $form = $(this);
+
+            $.post(
+                $form.attr("action"),
+                $form.serialize(),
+                function (resp) {
+                    if (resp.success) {
+                        closeLogModal();
+                        refreshLogs();
+                    } else {
+                        alert("Error: " + JSON.stringify(resp.errors));
+                    }
+                }
+            );
+        });
+
+    </script>
+    <script>
+        $(document).on("submit", "#plantLogForm", function (e) {
+            e.preventDefault();
+
+            const $form = $(this);
+
+            $.post(
+                $form.attr("action"),
+                $form.serialize(),
+                function (resp) {
+                    if (resp.success) {
+                        closeLogModal();
+                        refreshLogs();
+                    } else {
+                        alert("Error: " + JSON.stringify(resp.errors));
+                    }
+                }
+            );
+        });
+
+    </script>
+
+    <script>
+        function closeLogModal() {
+            $("#logModal").addClass("hidden");
+        }
+
+        $("#openManualLog").on("click", function () {
+            const url = $(this).data("url");
+
+            $.get(url, function (html) {
+                $("#modal-content").html(html);
+                $("#logModal").removeClass("hidden");
+            });
+        });
+    </script>
+
+
+    <script>
+        function recalcTrips() {
+            const a = parseInt($('#trip_a').val()) || 0;
+            const b = parseInt($('#trip_b').val()) || 0;
+            $('#total_trips').val(a + b);
+        }
+
+        // Recalculate live
+        $('#trip_a, #trip_b').on('input', recalcTrips);
+
+        // Calculate once on page load
+        $(document).ready(recalcTrips);
+    </script>
+
+    <script>
+        $('#shift-kpi-form').on('submit', function (e) {
+            e.preventDefault();
+
+            $.post(
+                "{% url 'logstats:update_shift_kpis' shift.id %}",
+                $(this).serialize(),
+                function (resp) {
+                    if (resp.status === "success") {
+                        alert("Saved");
+                    } else {
+                        alert(resp.message || "Error");
+                    }
+                }
+            );
+        });
+    </script>
+    <script>
+        $(document).on('click', '.open-log-form', function () {
+            const type = $(this).data('open');
+            const shiftId = "{{ shift.id }}";  // rendered from template
+
+            $.get(`/logs/form/${type}/${shiftId}/`, function (html) {
+                $('#modal-content').html(html);
+                $('#logModal').removeClass('hidden');
+            }).fail(() => alert("Form load failed"));
+        });
+    </script>
+    <script>
+        //$('.btn').click(function () {
+        //    const type = $(this).data('open');
+
+        //    $.get(`logstats:form/${type}/`, function (html) {
+        //        $('#modal-content').html(html);
+        //        $('#logModal').removeClass('hidden');
+        //    });
+        //});
+
+        function bindCauseForms() {
+            $('.cause-form').off('submit').on('submit', function(e){
+                e.preventDefault();
+
+                let form = $(this);
+                let logId = form.data('log-id');
+
+                $.post(
+                    "{% url 'logstats:update_plantlog_cause' 0 %}".replace("0", logId),
+                    {
+                        cause: form.find('select[name="cause"]').val(),
+                        cause_remarks: form.find('textarea[name="cause_remarks"]').val(),
+                        csrfmiddlewaretoken: '{{ csrf_token }}'
+                    },
+                    function(resp){
+                        if(resp.status !== "success"){
+                            alert(resp.message);
+                        }
+                    }
+                );
+            });
+        }
+
+        let modalOpen = false;
+
+        $(document).on('click', '.open-log-form', function () {
+            modalOpen = true;
+        });
+
+        let autoRefreshEnabled = true;
+
+        $(document).on('focus', 'input, textarea, select', function () {
+            autoRefreshEnabled = false;
+        });
+
+        $(document).on('blur', 'input, textarea, select', function () {
+            autoRefreshEnabled = true;
+        });
+
+        function refreshLogs() {
+
+            if (modalOpen) return;
+
+            if (!autoRefreshEnabled) return;
+
+            $.post(
+                "{% url 'logstats:operator_shift_logs_partial' shift.id %}",
+                { csrfmiddlewaretoken: '{{ csrf_token }}' },
+                function (html) {
+                    $('#log-panel').html(html);
+                    bindCauseForms();
+                }
+            );
+        }
+
+
+        //function refreshLogs() {
+        //    $.post(
+        //        "{% url 'logstats:operator_shift_logs_partial' shift.id %}",
+        //        {csrfmiddlewaretoken: '{{ csrf_token }}'},
+        //        function(html){
+        //            $('#log-panel').html(html);
+        //            bindCauseForms();
+        //        }
+        //    );
+        //}
+
+        $(document).ready(function(){
+            bindCauseForms();
+            setInterval(refreshLogs, 5000);
+        });
+    </script>
+
+    <!--<script>
+        function bindCauseForms() {
+            $('.cause-form').off('submit').on('submit', function(e){
+                e.preventDefault();
+                let form = $(this);
+                let log_id = form.data('log-id');
+                let other_cause = form.find('input[name="other_cause"]').val();
+                $.post("{% url 'logstats:update_plantlog_cause' 0 %}".replace('0', log_id),
+                    {other_cause: other_cause, csrfmiddlewaretoken:'{{ csrf_token }}'}, function(data){
+                        if(data.status==='success'){
+                            form.find('input[name="other_cause"]').val(data.cause_display);
+                            form.find('select[name="cause"]').val('other');
+                        } else {
+                            alert(data.message);
+                        }
+                    });
+            });
+
+            $('.delete-cause').off('click').on('click', function(){
+                let log_id = $(this).data('log-id');
+                $.post("{% url 'logstats:delete_plantlog_cause' 0 %}".replace('0', log_id),
+                    {csrfmiddlewaretoken:'{{ csrf_token }}'}, function(data){
+                        if(data.status==='success'){
+                            location.reload();
+                        }
+                    });
+            });
+        }
+
+        function refreshLogs() {
+            $.post(
+                "{% url 'logstats:operator_shift_logs_partial' shift.id %}",
+                { csrfmiddlewaretoken: '{{ csrf_token }}' },
+                function (html) {
+                    $('#log-panel').html(html);
+                    bindCauseForms();
+                }
+            );
+        }
+
+        $(document).ready(function(){
+            bindCauseForms();
+            setInterval(refreshLogs, 5000);
+        });
+    </script>-->
+    <script>
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let cookie of cookies) {
+                    cookie = cookie.trim();
+                    if (cookie.startsWith(name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        $.ajaxSetup({
+            headers: {
+                "X-CSRFToken": getCookie("csrftoken")
+            }
+        });
+    </script>
+
+</body>
+</html>

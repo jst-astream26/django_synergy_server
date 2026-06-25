@@ -1,0 +1,563 @@
+﻿<!-- modTest/templates/modTest/room.html -->
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sensor Detail</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        h2 {
+            font-size: clamp(0.5rem, 3vw, 1.5rem);
+            /*background-color: orange;*/
+            text-emphasis-color: black;
+            align-content: center;
+        }
+
+        .chatBox {
+            margin-top: 1%;
+            margin-left: 100%;
+            padding: 2px;
+            background-color: antiquewhite;
+        }
+
+        .flex-container {
+            display: flex;
+            background-color: whitesmoke;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+        }
+
+        .flex-container1 {
+            display: flex;
+            background-color: ghostwhite;
+            flex-direction: row;
+            justify-content: left;
+            width: 100%;
+        }
+
+        .flex-container2 {
+            display: flex;
+            /*height: 100vh;*/
+            width: 30%;
+            background-color: white;
+            flex-direction: column;
+            justify-content: left;
+            border: 2px solid black;
+        }
+
+        .flex-container3 {
+            display: flex;
+            width: 70%;
+            /*height: 100vh;*/
+            background-color: white;
+            flex-direction: column;
+            justify-content: left;
+            border: 2px solid black;
+        }
+
+        .flex-child0 {
+            /*flex: 1;*/
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            background-color: lightcoral;
+            /*border: 2px solid blue;*/
+            /*margin: 5px;*/
+            justify-content: left;
+            align-items: center;
+        }
+
+        .flex-child1 {
+            /*flex: 1;*/
+            /*width: 30%;*/
+            display: flex;
+            flex-direction: column;
+            background-color: lightgray;
+            /*border: 2px solid blue;*/
+            /*margin: 5px;*/
+            justify-content: left;
+            align-items: center;
+            height: 50%;
+        }
+
+        .flex-child2 {
+            /*flex: 1;*/
+            display: flex;
+            flex-direction: column;
+            /*width: 30%;*/
+            background-color: lightgray;
+            /*border: 2px solid black;*/
+            /*margin: 5px;*/
+            justify-content: left;
+            align-items: center;
+            height: 50%;
+        }
+
+        .flex-child3 {
+            /*flex: 1;*/
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            background-color: white;
+            /*border: 2px solid blue;*/
+            /*margin: 5px;*/
+            justify-content: left;
+            align-items: center;
+        }
+
+        /* 🔹 Media Query: Change to column on small screens */
+        @media (max-width: 700px) {
+            .flex-container2 {
+                flex-direction: row; /* Stacks elements vertically */
+                width: 30%;
+                max-width: 100vw; /*Prevents overflow issues */
+                align-items: center; /* Centers items when stacked */
+            }
+
+            .flex-container3 {
+                flex-direction: row; /* Stacks elements vertically */
+                width: 70%;
+                max-width: 100vw; /*Prevents overflow issues */
+                align-items: center; /* Centers items when stacked */
+            }
+
+            .flex-child1, .flex-child2, .flex-child3 {
+                width: 100%; /*Force full width*/
+            }
+        }
+
+        .flex-child1 p,
+        .flex-child2 p,
+        .flex-child3 p {
+            font-size: clamp(10px, 2vw, 18px); /* Min 16px, adjusts with 2% viewport width, max 24px */
+            font-weight: bold;
+            font-family: Arial, Calibri, sans-serif;
+        }
+
+
+        /*        .flex-child4 {
+            flex: 15%;
+            max-height: fit-content;
+            background-color: rgb(5, 159, 161);
+            border: 2px solid rgb(245, 116, 52);
+            margin: 5px;
+            overflow: auto;
+        }*/
+
+    </style>
+</head>
+<body>
+    <div class="flex-container">
+        <div class="flex-child0">
+            <h2>Sensor Details : {{ sensor_id }}</h2>
+        </div>
+        <div class="flex-container1">
+            <div class="flex-container2">
+                <div class="flex-child1">
+                    <p id="sensorTitle">Loading...</p>
+                    <img id="sensorImage" src="" alt="Sensor image" style="display:none;">
+                </div>
+                <div class="flex-child2">
+                    <p>SENSOR DESCRIPTION</p>
+                    <p id="sensorLocation"></p>
+                    <p id="sensorDescription"></p>
+                    <div class="characteristics" id="sensorCharacteristics"></div>
+                    <div class="thresholds" id="sensorThresholds"></div>
+                </div>
+            </div>
+            <div class="flex-container3">
+                <div class="flex-child3">
+                    <p>CHART</p>
+                    <canvas id="sensorChart"></canvas>
+                    <div class="mt-4 text-center">
+                        <a href="{% url 'ai_analysis' sensor_id=sensor.sensor_id %}"
+                           class="btn btn-outline-info">
+                            🤖 RUN AI ANALYSIS
+                        </a>
+                    </div>
+                    <button id="aiAnalysisBtn" class="btn btn-primary">Run AI Analysis</button>
+
+                    <!-- Loading spinner -->
+                    <div id="loadingSpinner" style="display: none; margin-top: 20px;">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="sr-only">Running AI analysis...</span>
+                        </div>
+                        <p>Running AI analysis, please wait...</p>
+                    </div>
+                </div>
+                <div class="flex-child3">
+                    <p>ALARMS/WARNINGS</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById("aiAnalysisBtn").addEventListener("click", async function () {
+            const btn = this;
+            const spinner = document.getElementById("loadingSpinner");
+            btn.disabled = true;
+            spinner.style.display = "block";
+
+            // Send request to backend
+            try {
+                const response = await fetch("{% url 'ai_analysis' sensor_id=sensor_id %}", {
+                    method: "POST",
+                    headers: {
+                        "X-CSRFToken": "{{ csrf_token }}",
+                    },
+                });
+
+                if (response.ok) {
+                    // Redirect after AI analysis is done
+                    const redirectUrl = "{% url 'ai_analysis' sensor_id=sensor_id %}";
+                    window.location.href = redirectUrl;
+                } else {
+                    alert("Error: AI analysis failed.");
+                    btn.disabled = false;
+                    spinner.style.display = "none";
+                }
+            } catch (error) {
+                console.error(error);
+                alert("Error running AI analysis.");
+                btn.disabled = false;
+                spinner.style.display = "none";
+            }
+        });
+        //const sensorId = "{{ sensor_id }}";  // Django injects
+        //const wsUrl = `ws://${window.location.hostname}:${window.location.port || 8000}/ws/sensor/${sensorId}/`;
+        //const socket = new WebSocket(wsUrl);
+
+        //let chart;
+        //let thresholds = { under: null, over: null, avg: null };
+        //let bandLabels = [];
+
+        //const bandColors = [
+        //    "red", "yellow", "blue", "purple", "teal", "brown"
+        //];
+
+        //// dynamic labels per type
+        //function getLabelsForType(sensorType) {
+        //    switch (sensorType) {
+        //        case "temperature":
+        //            return ["Temperature (°C)"];
+        //        case "single_phase":
+        //            return ["Current (A)", "Voltage (V)"];
+        //        case "three_phase":
+        //            return ["Ir", "Iy", "Ib", "Vr", "Vy", "Vb"];
+        //        default:
+        //            return ["Value"];
+        //    }
+        //}
+        let chart = null;
+        let thresholds = { under: null, over: null, avg: null };
+        let sma50 = [], ema20 = [], dma100 = [];
+        let buzzer = new Audio("{% static 'sounds/buzzer_motor_overload.mp3' %}");
+        buzzer.volume = 0.7;
+
+        function createChart(sensorType, bandLabels) {
+            const ctx = document.getElementById("sensorChart").getContext("2d");
+
+            const datasets = bandLabels.map((label, i) => ({
+                label: label,
+                borderColor: ["#1f77b4", "#ff7f0e", "#2ca02c"][i % 3],
+                fill: false,
+                data: [],
+                tension: 0.2,
+            }));
+
+            // SMA-50, EMA-20, DMA-100 lines
+            datasets.push({
+                label: "SMA-50",
+                borderColor: "black",
+                borderWidth: 3,
+                fill: false,
+                data: [],
+            });
+            datasets.push({
+                label: "EMA-20",
+                borderColor: "purple",
+                borderWidth: 3,
+                fill: false,
+                data: [],
+            });
+            datasets.push({
+                label: "DMA-100",
+                borderColor: "brown",
+                borderWidth: 3,
+                fill: false,
+                data: [],
+            });
+
+            // threshold lines
+            datasets.push({
+                label: "Over Threshold",
+                borderColor: "red",
+                borderDash: [6, 6],
+                data: [],
+                fill: false,
+            });
+            datasets.push({
+                label: "Under Threshold",
+                borderColor: "blue",
+                borderDash: [6, 6],
+                data: [],
+                fill: false,
+            });
+
+            chart = new Chart(ctx, {
+                type: "line",
+                data: {
+                    labels: [],
+                    datasets: datasets,
+                },
+                options: {
+                    responsive: true,
+                    animation: false,
+                    scales: {
+                        x: { title: { display: true, text: "Time" } },
+                        y: { title: { display: true, text: "Value" } },
+                    },
+                },
+            });
+        }
+
+        function updateChart(values, timestamp, averages) {
+            if (!chart) return;
+
+            const label = new Date(timestamp).toLocaleTimeString();
+            chart.data.labels.push(label);
+
+            // add each band value
+            const bandCount = chart.data.datasets.length - 5; // minus SMA, EMA, DMA, Over, Under
+            for (let i = 0; i < bandCount; i++) {
+                chart.data.datasets[i].data.push(values[i] ?? null);
+            }
+
+            // add averages
+            chart.data.datasets[bandCount].data.push(averages.sma50 ?? null);
+            chart.data.datasets[bandCount + 1].data.push(averages.ema20 ?? null);
+            chart.data.datasets[bandCount + 2].data.push(averages.dma100 ?? null);
+
+            // thresholds
+            const overLine = Array(chart.data.labels.length).fill(thresholds.over);
+            const underLine = Array(chart.data.labels.length).fill(thresholds.under);
+
+            chart.data.datasets[bandCount + 3].data = overLine;
+            chart.data.datasets[bandCount + 4].data = underLine;
+
+            // Keep last 100 points
+            if (chart.data.labels.length > 100) {
+                chart.data.labels.shift();
+                chart.data.datasets.forEach(ds => ds.data.shift());
+            }
+
+            chart.update();
+
+            // Buzzer logic: if any current exceeds EMA-20
+            const currentVal = Math.max(...values);
+            if (thresholds.over && currentVal > (averages.ema20 ?? 0)) {
+                buzzer.play().catch(() => { });
+            }
+        }
+
+        // ---------- WebSocket handling ----------
+
+        //const sensorId = "{{ sensor.sensor_id }}";
+        //const socket = new WebSocket(`ws://${window.location.host}/ws/sensor/${sensorId}/`);
+        const sensorId = "{{ sensor_id }}";  // Django injects
+        const wsUrl = `ws://${window.location.hostname}:${window.location.port || 8000}/ws/sensor/${sensorId}/`;
+        const socket = new WebSocket(wsUrl);
+
+        socket.onmessage = (event) => {
+            const msg = JSON.parse(event.data);
+
+            if (msg.type === "metadata") {
+                const d = msg.data;
+                document.getElementById("sensorTitle").textContent = `${d.sensor_id} (${d.sensor_type})`;
+                document.getElementById("sensorLocation").textContent = `📍 Location: ${d.location || "N/A"}`;
+                document.getElementById("sensorDescription").textContent = d.description || "";
+
+                const chars = d.characteristics.filter(c => c).map(c => `<div>• ${c}</div>`).join("");
+                document.getElementById("sensorCharacteristics").innerHTML = chars;
+
+                if (d.image) {
+                    const img = document.getElementById("sensorImage");
+                    img.src = d.image;
+                    img.style.display = "block";
+                }
+
+                thresholds.under = d.thresholds.under;
+                thresholds.over = d.thresholds.over;
+
+                document.getElementById("sensorThresholds").textContent =
+                    `Thresholds → Under: ${d.thresholds.under}, Over: ${d.thresholds.over}`;
+
+                // create chart depending on sensor type
+                let bandLabels = [];
+                if (d.sensor_type === "three_phase") bandLabels = ["R", "Y", "B"];
+                else if (d.sensor_type === "single_phase") bandLabels = ["Current"];
+                else if (d.sensor_type === "temperature") bandLabels = ["Temperature"];
+                else bandLabels = ["Value"];
+                createChart(d.sensor_type, bandLabels);
+            }
+
+            if (msg.type === "history") {
+                msg.data.readings.reverse().forEach(r => {
+                    updateChart(r.values, r.timestamp, {
+                        sma50: r.sma50,
+                        ema20: r.ema20,
+                        dma100: r.dma100
+                    });
+                });
+            }
+
+            if (msg.type === "update") {
+                updateChart(msg.data.values, msg.data.timestamp, {
+                    sma50: msg.data.sma50,
+                    ema20: msg.data.ema20,
+                    dma100: msg.data.dma100
+                });
+            }
+        };
+
+        socket.onclose = () => console.warn("Socket closed");
+
+        //function createChart(sensorType) {
+        //    const ctx = document.getElementById("sensorChart").getContext("2d");
+        //    bandLabels = getLabelsForType(sensorType);
+
+        //    // datasets for each band
+        //    const datasets = bandLabels.map((label, idx) => ({
+        //        label: label,
+        //        data: [],
+        //        borderColor: bandColors[idx % bandColors.length],
+        //        backgroundColor: `${bandColors[idx % bandColors.length]}33`,
+        //        borderWidth: 2,
+        //        fill: false
+        //    }));
+
+        //    // threshold lines
+        //    datasets.push({
+        //        label: "Over Threshold",
+        //        data: [],
+        //        borderColor: "red",
+        //        borderDash: [5, 5],
+        //        pointRadius: 0,
+        //        fill: false
+        //    });
+        //    datasets.push({
+        //        label: "Under Threshold",
+        //        data: [],
+        //        borderColor: "orange",
+        //        borderDash: [5, 5],
+        //        pointRadius: 0,
+        //        fill: false
+        //    });
+        //    datasets.push({
+        //        label: "Average",
+        //        data: [],
+        //        borderColor: "black",
+        //        borderDash: [2, 2],
+        //        borderWidth: 2,
+        //        pointRadius: 0,
+        //        fill: false
+        //    });
+
+        //    chart = new Chart(ctx, {
+        //        type: "line",
+        //        data: {
+        //            labels: [],
+        //            datasets: datasets
+        //        },
+        //        options: {
+        //            responsive: true,
+        //            interaction: { mode: 'index', intersect: false },
+        //            scales: {
+        //                x: { display: true, title: { display: true, text: "Time" } },
+        //                y: { display: true, title: { display: true, text: "Values" } }
+        //            }
+        //        }
+        //    });
+        //}
+
+        //function updateChart(values, timestamp) {
+        //    if (!chart) return;
+
+        //    chart.data.labels.push(new Date(timestamp).toLocaleTimeString());
+
+        //    // add each band value
+        //    bandLabels.forEach((label, idx) => {
+        //        chart.data.datasets[idx].data.push(values[idx] ?? null);
+        //    });
+
+        //    // shift if too many points
+        //    if (chart.data.labels.length > 100) {
+        //        chart.data.labels.shift();
+        //        chart.data.datasets.forEach(ds => ds.data.shift());
+        //    }
+
+        //    // threshold bands
+        //    if (thresholds.over !== null) {
+        //        chart.data.datasets[bandLabels.length].data =
+        //            Array(chart.data.labels.length).fill(thresholds.over);
+        //    }
+        //    if (thresholds.under !== null) {
+        //        chart.data.datasets[bandLabels.length + 1].data =
+        //            Array(chart.data.labels.length).fill(thresholds.under);
+        //    }
+        //    if (thresholds.avg !== null) {
+        //        chart.data.datasets[bandLabels.length + 2].data =
+        //            Array(chart.data.labels.length).fill(thresholds.avg);
+        //    }
+
+        //    chart.update();
+        //}
+
+        //socket.onmessage = (event) => {
+        //    const msg = JSON.parse(event.data);
+
+        //    if (msg.type === "metadata") {
+        //        const d = msg.data;
+        //        document.getElementById("sensorTitle").textContent = `${d.sensor_id} (${d.sensor_type})`;
+        //        document.getElementById("sensorLocation").textContent = `📍 Location: ${d.location || "N/A"}`;
+        //        document.getElementById("sensorDescription").textContent = d.description || "";
+
+        //        const chars = d.characteristics.filter(c => c).map(c => `<div>• ${c}</div>`).join("");
+        //        document.getElementById("sensorCharacteristics").innerHTML = chars;
+
+        //        if (d.image) {
+        //            const img = document.getElementById("sensorImage");
+        //            img.src = d.image;
+        //            img.style.display = "block";
+        //        }
+
+        //        thresholds.under = d.thresholds.under;
+        //        thresholds.over = d.thresholds.over;
+
+        //        // also show thresholds text
+        //        document.getElementById("sensorThresholds").textContent =
+        //            `Thresholds → Under: ${d.thresholds.under}, Over: ${d.thresholds.over}`;
+
+        //        createChart(d.sensor_type);
+        //    }
+
+        //    if (msg.type === "history") {
+        //        msg.data.readings.reverse().forEach(r => {
+        //            updateChart(r.values, r.timestamp);
+        //        });
+        //        thresholds.avg = msg.data.thresholds.avg;
+        //    }
+
+        //    if (msg.type === "update") {
+        //        thresholds.avg = msg.data.thresholds.avg;
+        //        updateChart(msg.data.values, msg.data.timestamp);
+        //    }
+        //};
+    </script>
+</body>
+</html>

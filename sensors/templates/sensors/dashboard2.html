@@ -1,0 +1,92 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Multi-Sensor Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .tab {
+            display: inline-block;
+            margin: 5px;
+            padding: 10px;
+            background: #ddd;
+            cursor: pointer;
+        }
+
+            .tab.active {
+                background: #bbb;
+            }
+
+        .tab-content {
+            display: none;
+        }
+
+            .tab-content.active {
+                display: block;
+            }
+    </style>
+</head>
+<body>
+    <h2>📊 Multi-Sensor Dashboard</h2>
+
+    <div id="tabs"></div>
+    <div id="charts"></div>
+
+    <script>
+    const sensors = ["motor1", "motor2", "motor3"];  // dynamic list from DB later
+    const tabsDiv = document.getElementById("tabs");
+    const chartsDiv = document.getElementById("charts");
+    const chartObjs = {};
+
+    sensors.forEach((sensor, idx) => {
+      // Create tab
+      let tab = document.createElement("div");
+      tab.className = "tab" + (idx === 0 ? " active" : "");
+      tab.innerText = sensor;
+      tab.onclick = () => switchTab(sensor);
+      tabsDiv.appendChild(tab);
+
+      // Create chart canvas
+      let chartDiv = document.createElement("div");
+      chartDiv.className = "tab-content" + (idx === 0 ? " active" : "");
+      chartDiv.id = `content-${sensor}`;
+      chartDiv.innerHTML = `<canvas id="chart-${sensor}" width="400" height="200"></canvas>`;
+      chartsDiv.appendChild(chartDiv);
+
+      // Setup chart.js
+      const ctx = document.getElementById(`chart-${sensor}`).getContext("2d");
+      chartObjs[sensor] = new Chart(ctx, {
+        type: "line",
+        data: { labels: [], datasets: [{ label: sensor, data: [] }] },
+      });
+
+      // WebSocket connection
+      const ws = new WebSocket(`ws://${window.location.host}/ws/sensor/${sensor}/`);
+      ws.onmessage = (e) => {
+        const msg = JSON.parse(e.data);
+        let chart = chartObjs[sensor];
+        let now = new Date().toLocaleTimeString();
+        chart.data.labels.push(now);
+        chart.data.datasets[0].data.push(msg.value);
+        if (chart.data.labels.length > 20) {
+          chart.data.labels.shift();
+          chart.data.datasets[0].data.shift();
+        }
+        chart.update();
+
+        // 🔔 Simple anomaly detection
+        if (msg.value > 40) {
+          alert(`⚠️ Anomaly detected in ${sensor}!`);
+          new Audio("https://actions.google.com/sounds/v1/alarms/beep_short.ogg").play();
+        }
+      };
+    });
+
+    function switchTab(sensor) {
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+      document.querySelector(`.tab:contains(${sensor})`);
+      document.querySelector(`#content-${sensor}`).classList.add("active");
+    }
+    </script>
+</body>
+</html>

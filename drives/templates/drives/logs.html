@@ -1,0 +1,99 @@
+﻿{# drives/templates/drives/logs.html #}
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<h1>Drive Logs Dashboard</h1>
+
+<div style="display:flex; gap:1rem;">
+    <div style="flex:1; border:1px solid #ddd; padding:1rem;">
+        <h3>Current candidate (highest priority stopped drive)</h3>
+        <pre id="candidate-info">Loading...</pre>
+
+        <form id="log-form">
+            <input type="hidden" id="drive-id" name="drive_id">
+            <label>Start: <input type="datetime-local" id="start-time"></label><br>
+            <label>End: <input type="datetime-local" id="end-time"></label><br>
+            <label>Reason:</label><br>
+            <textarea id="reason" rows="4" style="width:100%"></textarea><br>
+            <button type="button" id="save-log">Save Log</button>
+        </form>
+    </div>
+
+    <div style="width:40%; border:1px solid #ddd; padding:1rem;">
+        <h3>Quick Actions</h3>
+        <button id="btn-last3">Get last 3 shifts</button>
+        <div id="last3-output"></div>
+
+        <hr>
+        <h4>Auto-Logging</h4>
+        <p>Manage AutoLog via Django Admin (recommended) or toggle here if you add an API endpoint.</p>
+
+        <hr>
+        <h4>Export</h4>
+        <p>Select logs from last 100 then export via PDF button (see last 3 shifts or use API call)</p>
+    </div>
+</div>
+
+<script>
+async function fetchCandidate(){
+  const res = await fetch("{% url 'drives:api_current_candidate' %}");
+  const j = await res.json();
+  const pre = document.getElementById('candidate-info');
+  if (j.status === 'ok'){
+    const d = j.drive;
+    pre.textContent = `Drive: ${d.name}\nPriority: ${d.priority_score}\nCurrent value: ${d.current_value}\nStopped since: ${d.stopped_since || 'unknown'}`;
+    document.getElementById('drive-id').value = d.id;
+    const dt = new Date();
+    document.getElementById('start-time').value = dt.toISOString().slice(0,16);
+  } else {
+    pre.textContent = "No candidate at the moment";
+    document.getElementById('drive-id').value = "";
+  }
+}
+
+document.getElementById('save-log').addEventListener('click', async ()=>{
+  const driveId = parseInt(document.getElementById('drive-id').value);
+  if (!driveId) { alert("No drive selected."); return; }
+  const payload = {
+    drive_id: driveId,
+    start_time: document.getElementById('start-time').value ? new Date(document.getElementById('start-time').value).toISOString() : null,
+    end_time: document.getElementById('end-time').value ? new Date(document.getElementById('end-time').value).toISOString() : null,
+    reason: document.getElementById('reason').value,
+    auto_generated: false
+  };
+  const res = await fetch("{% url 'drives:api_create_log' %}", {
+    method: 'POST',
+    body: JSON.stringify(payload),
+    headers: {'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}'}
+  });
+  if (res.ok) {
+    const j = await res.json();
+    alert("Saved log id: " + j.log_id);
+    fetchCandidate();
+  } else {
+    alert("Error saving log");
+  }
+});
+
+document.getElementById('btn-last3').addEventListener('click', async ()=>{
+  const res = await fetch("{% url 'drives:api_get_logs_shift' %}?which=last3");
+  const j = await res.json();
+  const out = document.getElementById('last3-output');
+  out.innerHTML = '';
+  if (j.status === 'ok'){
+    j.shifts.forEach((s, i)=>{
+      const block = document.createElement('div');
+      block.innerHTML = `<h4>${s.label} (${s.start} → ${s.end})</h4>
+        <table border="1" cellpadding="4"><thead><tr><th>Drive</th><th>Start</th><th>End</th><th>Reason</th></tr></thead>
+        <tbody>${s.logs.map(l => `<tr><td>${l.drive}</td><td>${l.start}</td><td>${l.end||''}</td><td>${l.reason||''}</td></tr>`).join('')}</tbody></table>`;
+      out.appendChild(block);
+    });
+  }
+});
+
+window.onload = function(){
+  fetchCandidate();
+  setInterval(fetchCandidate, 15000);
+};
+</script>
+{% endblock %}

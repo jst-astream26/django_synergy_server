@@ -1,0 +1,88 @@
+﻿{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>⚙️ AI Motor Health Analysis - {{ sensor.sensor_id }}</h2>
+
+    <form method="post" class="mt-3">
+        {% csrf_token %}
+        <label>Start Date:</label>
+        <input type="text" name="start_date" placeholder="dd-mm-yyyy" required>
+        <label>End Date:</label>
+        <input type="text" name="end_date" placeholder="dd-mm-yyyy" required>
+        <label>Parameter:</label>
+        <select name="parameter">
+            <option value="current">Three-Phase Current</option>
+        </select>
+        <button type="submit" class="btn btn-primary">🔍 Analyze</button>
+    </form>
+
+    {% if results %}
+    <div class="mt-4">
+        <h4>🧠 AI Prediction Results</h4>
+        <p><b>Fault Class:</b> {{ results.fault_class }}</p>
+        <p><b>Fault Risk:</b> {{ results.fault_risk|floatformat:2 }}</p>
+
+        <div id="healthIndicator" style="width:120px;height:120px;border-radius:60px;
+             background-color: {% if results.fault_class == 'Normal' %}#00cc66{% elif results.fault_risk>
+            0.6 %}#ff6600{% else %}#cc0000{% endif %};
+            margin:auto;">
+        </div>
+
+        <canvas id="currentChart" class="mt-5" height="150"></canvas>
+        <canvas id="faultRiskChart" class="mt-5" height="150"></canvas>
+    </div>
+    {% endif %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+{% if readings %}
+    const readings = {{ readings|safe }};
+{% endif %}
+{% if results %}
+    const faultRisk = {{ results.fault_risk }};
+    const faultClass = "{{ results.fault_class }}";
+{% endif %}
+
+{% if readings %}
+    const labels = [];
+    const currentR = [], currentY = [], currentB = [];
+    {% for r in readings %}
+        labels.push("{{ r.timestamp|date:'H:i' }}");
+        currentR.push({{ r.current_r|default:0 }});
+        currentY.push({{ r.current_y|default:0 }});
+        currentB.push({{ r.current_b|default:0 }});
+    {% endfor %}
+
+    const ctx = document.getElementById('currentChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels,
+            datasets: [
+                {label: 'R Phase', borderColor: 'red', data: currentR, fill: false},
+                {label: 'Y Phase', borderColor: 'orange', data: currentY, fill: false},
+                {label: 'B Phase', borderColor: 'blue', data: currentB, fill: false},
+            ]
+        },
+        options: {responsive: true, scales: {y: {title: {display: true, text: 'Current (A)'}}}}
+    });
+
+    const ctx2 = document.getElementById('faultRiskChart').getContext('2d');
+    new Chart(ctx2, {
+        type: 'bar',
+        data: {
+            labels: ['Risk Probability'],
+            datasets: [{
+                label: 'Fault Risk',
+                data: [faultRisk],
+                backgroundColor: faultRisk > 0.7 ? 'red' : (faultRisk > 0.4 ? 'orange' : 'green')
+            }]
+        },
+        options: {indexAxis: 'y'}
+    });
+{% endif %}
+</script>
+{% endblock %}

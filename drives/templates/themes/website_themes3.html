@@ -1,0 +1,139 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>IoT Pattern Themes</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            transition: background 0.4s ease, color 0.4s ease;
+        }
+
+        /* --- THEME WRAPPER --- */
+        .theme-container {
+            padding: 40px;
+            min-height: 100vh;
+        }
+
+        /* --- BUTTONS --- */
+        .buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+            .buttons button {
+                padding: 10px 18px;
+                border: none;
+                background: #222;
+                color: #fff;
+                cursor: pointer;
+                border-radius: 6px;
+            }
+
+                .buttons button:hover {
+                    opacity: 0.8;
+                }
+
+        /* === 10 IOT THEMES (NO GRADIENTS) === */
+
+        /* 1. Carbon Fibre */
+        .theme-carbon {
+            background: repeating-linear-gradient(45deg, #1a1a1a 0, #1a1a1a 4px, #111 4px, #111 8px);
+            color: white;
+        }
+
+        /* 2. Blueprint Grid */
+        .theme-blueprint {
+            background-color: #0d1b44;
+            background-image: linear-gradient(#1f3a75 1px, transparent 1px), linear-gradient(90deg, #1f3a75 1px, transparent 1px);
+            background-size: 40px 40px;
+            color: #fff;
+        }
+
+        /* 3. Industrial Rust Plate */
+        .theme-metal {
+            background: repeating-linear-gradient(135deg, #444 0 10px, #3c3c3c 10px 20px), url('https://www.transparenttextures.com/patterns/diamond-upholstery.png');
+            color: #f2f2f2;
+        }
+
+        /* 4. Tech Dots */
+        .theme-dots {
+            background-color: #121212;
+            background-image: radial-gradient(#444 1px, transparent 1px);
+            background-size: 18px 18px;
+            color: #eee;
+        }
+
+        /* 5. Circuit Board */
+        .theme-circuit {
+            background: #054d22;
+            background-image: url("https://www.transparenttextures.com/patterns/circuit-board.png");
+            color: #d0ffd0;
+        }
+
+        /* 6. Paper Noise (AI Whiteboard Look) */
+        .theme-paper {
+            background: #f5f5f5;
+            background-image: url("https://www.transparenttextures.com/patterns/paper-fibers.png");
+            color: #222;
+        }
+
+        /* 7. Dark Hexagons */
+        .theme-hex {
+            background-color: #0e0e0e;
+            background-image: url("https://www.transparenttextures.com/patterns/hexabump.png");
+            color: #e0e0e0;
+        }
+
+        /* 8. Retro Terminal */
+        .theme-terminal {
+            background-color: #000;
+            background-image: repeating-linear-gradient(0deg, rgba(0, 255, 0, 0.05) 0 2px, transparent 2px 6px);
+            color: #0f0;
+        }
+
+        /* 9. Sandstone */
+        .theme-sand {
+            background-color: #e9d7b2;
+            background-image: url("https://www.transparenttextures.com/patterns/sandpaper.png");
+            color: #3b2f23;
+        }
+
+        /* 10. Sci-Fi Blue Mesh */
+        .theme-mesh {
+            background-color: #001224;
+            background-image: url("https://www.transparenttextures.com/patterns/dark-mesh.png");
+            color: #9dd6ff;
+        }
+    </style>
+
+    <script>
+function applyTheme(theme) {
+    document.getElementById("main").className = "theme-container " + theme;
+}
+    </script>
+
+</head>
+<body id="main" class="theme-container theme-carbon">
+
+    <div class="buttons">
+        <button onclick="applyTheme('theme-carbon')">Carbon Fibre</button>
+        <button onclick="applyTheme('theme-blueprint')">Blueprint</button>
+        <button onclick="applyTheme('theme-metal')">Rust Plate</button>
+        <button onclick="applyTheme('theme-dots')">Tech Dots</button>
+        <button onclick="applyTheme('theme-circuit')">Circuit Board</button>
+        <button onclick="applyTheme('theme-paper')">Paper Noise</button>
+        <button onclick="applyTheme('theme-hex')">Hex Pattern</button>
+        <button onclick="applyTheme('theme-terminal')">Retro Terminal</button>
+        <button onclick="applyTheme('theme-sand')">Sandstone</button>
+        <button onclick="applyTheme('theme-mesh')">Sci-Fi Mesh</button>
+    </div>
+
+    <h1>IoT Sensor Dashboard Theme Gallery</h1>
+    <p>Select a theme above to preview modern pattern-based UIs.</p>
+
+</body>
+</html>

@@ -1,0 +1,138 @@
+<body>
+
+    <h2>📊 Candlestick Pattern Prediction</h2>
+
+    <!-- Dropdown for Selecting Patterns -->
+    <select id="patternSelect">
+        <option value="bullish_engulfing">Bullish Engulfing</option>
+        <option value="bearish_engulfing">Bearish Engulfing</option>
+        <option value="hammer">Hammer</option>
+        <option value="inverted_hammer">Inverted Hammer</option>
+        <option value="doji">Doji</option>
+        <option value="morning_star">Morning Star</option>
+        <option value="evening_star">Evening Star</option>
+        <option value="three_white_soldiers">Three White Soldiers</option>
+        <option value="three_black_crows">Three Black Crows</option>
+    </select>
+
+    <!-- SVG Chart Display -->
+    <svg id="candlestickChart" width="600" height="300" viewBox="0 0 600 300">
+        <!-- X-Axis -->
+        <line x1="50" y1="280" x2="550" y2="280" stroke="black" stroke-width="2" />
+
+        <!-- Probability Regions -->
+        <rect x="50" y="20" width="150" height="260" fill="green" opacity="0.3" />   <!-- High Probability -->
+        <rect x="200" y="20" width="150" height="260" fill="yellow" opacity="0.3" /> <!-- Medium Probability -->
+        <rect x="350" y="20" width="150" height="260" fill="red" opacity="0.3" />    <!-- Low Probability -->
+        <!-- Probability Labels -->
+        <text x="100" y="295" font-size="14" fill="black">High</text>
+        <text x="250" y="295" font-size="14" fill="black">Medium</text>
+        <text x="400" y="295" font-size="14" fill="black">Low</text>
+
+        <!-- Placeholder for Candlestick Patterns -->
+        <g id="patternGroup"></g>
+    </svg>
+
+    <script>
+        // Candlestick pattern definitions
+        const patterns = {
+            bullish_engulfing: {
+                main: [
+                    { x: 100, open: 200, close: 220, high: 230, low: 190, color: "red" },
+                    { x: 150, open: 180, close: 240, high: 250, low: 170, color: "green" }
+                ],
+                predicted: ["hammer", "morning_star", "three_white_soldiers"]
+            },
+            bearish_engulfing: {
+                main: [
+                    { x: 100, open: 220, close: 200, high: 230, low: 190, color: "green" },
+                    { x: 150, open: 240, close: 180, high: 250, low: 170, color: "red" }
+                ],
+                predicted: ["inverted_hammer", "evening_star", "three_black_crows"]
+            },
+            hammer: {
+                main: [{ x: 125, open: 210, close: 220, high: 230, low: 150, color: "green" }],
+                predicted: ["bullish_engulfing", "morning_star", "three_white_soldiers"]
+            },
+            inverted_hammer: {
+                main: [{ x: 125, open: 170, close: 180, high: 250, low: 160, color: "green" }],
+                predicted: ["bearish_engulfing", "evening_star", "three_black_crows"]
+            }
+        };
+
+        // Function to render candlestick patterns
+        function renderPattern(patternName) {
+            let patternData = patterns[patternName];
+            let patternGroup = document.getElementById("patternGroup");
+            patternGroup.innerHTML = ""; // Clear previous pattern
+
+            // Render main pattern at High Probability Region
+            renderCandles(patternData.main, 100);
+
+            // Render predicted patterns in Medium & Low Probability Regions
+            let xPositions = [250, 400]; // Medium & Low regions
+            patternData.predicted.forEach((predictedPattern, index) => {
+                if (patterns[predictedPattern]) {
+                    renderCandles(patterns[predictedPattern].main, xPositions[index]);
+                }
+            });
+        }
+
+        // Function to draw candlestick candles
+        function renderCandles(candleData, xOffset) {
+            let patternGroup = document.getElementById("patternGroup");
+
+            candleData.forEach(candle => {
+                // Wick (High-Low)
+                let wick = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                wick.setAttribute("x1", candle.x + xOffset);
+                wick.setAttribute("x2", candle.x + xOffset);
+                wick.setAttribute("y1", candle.high);
+                wick.setAttribute("y2", candle.low);
+                wick.setAttribute("stroke", "black");
+                wick.setAttribute("stroke-width", "2");
+
+                // Candle Body
+                let body = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+                let height = Math.abs(candle.close - candle.open);
+                let y = Math.min(candle.open, candle.close);
+                body.setAttribute("x", candle.x + xOffset - 10);
+                body.setAttribute("y", y);
+                body.setAttribute("width", "20");
+                body.setAttribute("height", height);
+                body.setAttribute("fill", candle.color);
+                body.setAttribute("stroke", "black");
+
+                // Animate body
+                let animateBody = document.createElementNS("http://www.w3.org/2000/svg", "animateTransform");
+                animateBody.setAttribute("attributeName", "transform");
+                animateBody.setAttribute("type", "translate");
+                animateBody.setAttribute("values", "0,0; 0,-5; 0,0");
+                animateBody.setAttribute("dur", "1s");
+                animateBody.setAttribute("repeatCount", "indefinite");
+
+                // Animate wick
+                let animateWick = document.createElementNS("http://www.w3.org/2000/svg", "animateTransform");
+                animateWick.setAttribute("attributeName", "transform");
+                animateWick.setAttribute("type", "translate");
+                animateWick.setAttribute("values", "0,0; 0,-5; 0,0");
+                animateWick.setAttribute("dur", "1s");
+                animateWick.setAttribute("repeatCount", "indefinite");
+
+                body.appendChild(animateBody);
+                wick.appendChild(animateWick);
+                patternGroup.appendChild(wick);
+                patternGroup.appendChild(body);
+            });
+        }
+
+        // Event listener for dropdown selection
+        document.getElementById("patternSelect").addEventListener("change", function () {
+            renderPattern(this.value);
+        });
+
+        // Initial rendering
+        renderPattern("bullish_engulfing");
+    </script>
+
+</body>

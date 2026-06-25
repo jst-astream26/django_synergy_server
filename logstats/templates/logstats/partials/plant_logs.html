@@ -1,0 +1,110 @@
+﻿<table class="plant-log-table">
+    <thead>
+        <tr>
+            <th>Event Type</th>
+            <th>Start Time</th>
+            <th>End Time</th>
+            <th>Cause</th>
+            <th>Activity</th>
+            <th>Remarks</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for log in plant_logs %}
+        <tr>
+            <td>
+                <span>{{ log.event.event_type|default:"-" }}</span>
+            </td>
+
+            <td>
+                <span>{{ log.start_time|date:"H:i" }}</span>
+            </td>
+
+            <td>
+                <span>{{ log.end_time|date:"H:i"|default:"—" }}</span>
+            </td>
+
+            <td>
+                <span>{{ log.cause.category|default:"-" }}</span>
+            </td>
+
+            <td>
+                <span>
+                        {{ log.department_activity.department|default:"-" }}
+                        /
+                        {{ log.department_activity.activity_type|default:"-" }}
+                </span>
+            </td>
+
+            <td>
+                <span>{{ log.remarks|default:"-" }}</span>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="6" class="no-logs">
+                No logs recorded for this shift
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+
+
+
+<!--{% if plant_logs %}
+    {% for log in plant_logs %}
+<article class="plant-log-card">
+    <table class="plant-log-table">
+        <tbody>-->
+<!-- ROW 1 -->
+<!--<tr>
+                <td>
+                    <label>Event</label><br>
+                    <span>{{ log.event.event_type|default:"-" }}</span>
+                </td>
+
+                <td>
+                    <label>Start</label><br>
+                    <span>{{ log.start_time|date:"H:i" }}</span>
+                </td>
+
+                <td>
+                    <label>End</label><br>
+                    <span>
+                        {% if log.end_time %}
+                        {{ log.end_time|date:"H:i" }}
+                        {% else %}
+                        Running
+                        {% endif %}
+                    </span>
+                </td>
+
+                <td>
+                    <label>Cause</label><br>
+                    <span>{{ log.cause.category|default:"-" }}</span>
+                </td>
+
+                <td>
+                    <label>Remarks</label><br>
+                    <span>{{ log.remarks|default:"-" }}</span>
+                </td>
+
+                <td>
+                    <label>Activity</label><br>
+                    <span>
+                        {{ log.department_activity.department|default:"-" }}
+                        /
+                        {{ log.department_activity.activity_type|default:"-" }}
+                    </span>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</article>
+    {% endfor %}
+{% else %}
+<p class="muted">No plant logs for this shift.</p>
+{% endif %}-->

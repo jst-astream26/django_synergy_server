@@ -1,0 +1,352 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Plant Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+        }
+
+        .top-bar {
+            background: #004080;
+            color: white;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .sensor-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin: 20px auto;
+            max-width: 1000px;
+        }
+
+        .sensor-button {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: gray;
+            color: white;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: grab;
+            transition: background 0.3s, transform 0.2s;
+        }
+
+            .sensor-button:active {
+                transform: scale(1.05);
+            }
+
+        .flex-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            background-color: whitesmoke;
+        }
+
+        .flex-child0 {
+            width: 100%;
+            background-color: lightcoral;
+            display: flex;
+            justify-content: center;
+        }
+
+        .flex-container1 {
+            display: flex;
+            width: 100%;
+            background: ghostwhite;
+            height: 50px;
+        }
+
+        .flex-child1, .flex-child2 {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+        }
+
+        .flex-child2 {
+            justify-content: flex-end;
+        }
+
+        .slot-btn, .logout-btn {
+            padding: 6px 12px;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .slot-btn {
+            background-color: #ffcc00;
+        }
+
+            .slot-btn:hover {
+                background-color: #e6b800;
+            }
+
+        .logout-btn {
+            background-color: #ff4d4d;
+            color: white;
+        }
+
+            .logout-btn:hover {
+                background-color: #e60000;
+            }
+
+        .flex-container2 {
+            width: 100%;
+            background: white;
+            border: 2px solid black;
+        }
+
+        .flex-container3 {
+            display: flex;
+            width: 100%;
+            height: 60vh;
+            background-color: white;
+            border: 2px solid black;
+            margin-bottom: 10px;
+        }
+
+        .flex-child3 {
+            width: 40%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px;
+        }
+
+        .flex-child4 {
+            width: 60%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sensor-image {
+            width: 120px;
+            height: 100px;
+            object-fit: contain;
+        }
+
+        .details-btn {
+            padding: 5px 10px;
+            border: 1px solid #888;
+            border-radius: 5px;
+            background-color: #f0f0f0;
+            text-decoration: none;
+            color: black;
+        }
+
+            .details-btn:hover {
+                background-color: #ddd;
+            }
+
+        .offline-badge {
+            color: red;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="flex-container">
+        <div class="flex-child0"><h2>🏭 My Company Dashboard</h2></div>
+
+        <div class="flex-container1">
+            <div class="flex-child1">
+                <div class="top-bar">
+                    <form method="POST" action="{% url 'add_slot' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="slot-btn">➕ Add Slot</button>
+                    </form>
+                </div>
+            </div>
+            <div class="flex-child2">
+                <a href="{% url 'logout' %}" class="logout-btn">Logout</a>
+            </div>
+        </div>
+
+        <div class="flex-container2">
+            <!-- Draggable Sensor Buttons -->
+            <div id="sensor-bar" class="sensor-bar">
+                {% for sensor in sensors %}
+                <div class="sensor-button"
+                     id="sensor-btn-{{ sensor.sensor_id }}"
+                     data-sensor-id="{{ sensor.sensor_id }}"
+                     draggable="true"
+                     onclick="openSensorDetail('{{ sensor.sensor_id }}')">
+                    {{ sensor.sensor_id }}
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Dashboard slots wrapped for AJAX refresh -->
+            <div id="dashboard-slots">
+                {% include 'sensors/_slots_partial.html' %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+                    const bar = document.getElementById("sensor-bar");
+                    let dragged = null;
+
+                    // ---- Drag and drop reorder ----
+                    bar.addEventListener("dragstart", e => {
+                        if (e.target.classList.contains("sensor-button")) dragged = e.target;
+                    });
+                    bar.addEventListener("dragover", e => e.preventDefault());
+                    bar.addEventListener("drop", e => {
+                        e.preventDefault();
+                        if (e.target.classList.contains("sensor-button") && dragged) {
+                            bar.insertBefore(dragged, e.target.nextSibling);
+                            saveSensorOrder();
+                        }
+                    });
+
+                    function getCookie(name) {
+                        const cookie = document.cookie.split(';').find(c => c.trim().startsWith(name + '='));
+                        return cookie ? decodeURIComponent(cookie.split('=')[1]) : null;
+                    }
+
+                    // ---- Save order ----
+                    function saveSensorOrder() {
+                        const order = Array.from(bar.children).map(btn => btn.dataset.sensorId);
+                        fetch("{% url 'save_sensor_order' %}", {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json",
+                                "X-CSRFToken": getCookie("csrftoken")
+                            },
+                            body: JSON.stringify({ order })
+                        });
+                    }
+
+                    window.openSensorDetail = function (sensorId) {
+                        window.location.href = `/sensor/${sensorId}/`;
+                    };
+        });
+
+        // ======================== WebSocket ========================
+        const wsUrl = `ws://${window.location.host}/ws/dashboard/`;
+        const socket = new WebSocket(wsUrl);
+        const charts = {};
+
+        socket.onmessage = async (event) => {
+                    const msg = JSON.parse(event.data);
+
+                    // --- initial history ---
+                    if (msg.type === "history") {
+                        for (const [sensorId, info] of Object.entries(msg.data)) {
+                            const { readings, is_offline, monthly_avg } = info;
+                            readings.reverse().forEach(r =>
+                                updateChart(sensorId, r.value, r.timestamp, r.date, is_offline, monthly_avg)
+                            );
+                        }
+                    }
+
+                    // --- live updates ---
+                    if (msg.type === "update") {
+                        const d = msg.data;
+                        if (d && d.action === "order_update") {
+                            await refreshDashboardSlots();
+                            return;
+                        }
+                        const { sensor_id, value, timestamp, date, is_offline, monthly_avg } = msg.data;
+                        updateChart(sensor_id, value, timestamp, date, is_offline, monthly_avg);
+                    }
+        };
+
+        // ======================== Refresh partial ========================
+        async function refreshDashboardSlots() {
+                    try {
+                        const res = await fetch("{% url 'get_dashboard_slots' %}");
+                        const data = await res.json();
+                        const container = document.getElementById("dashboard-slots");
+                        if (container) {
+                            container.innerHTML = data.html;
+                            reinitializeChartsAfterSlotUpdate();
+                        }
+                    } catch (err) {
+                        console.error("Failed to refresh dashboard slots:", err);
+                    }
+        }
+
+        // ======================== Chart.js ========================
+        function createChart(sensorId, monthlyAvg) {
+                    const ctx = document.getElementById(`chart_${sensorId}`);
+                    if (!ctx) return;
+
+                    charts[sensorId] = new Chart(ctx, {
+                        type: localStorage.getItem(`chartType_${sensorId}`) || "line",
+                        data: {
+                            labels: [], datasets: [{
+                                label: `${sensorId} Current`, data: [], borderColor: "blue",
+                                backgroundColor: "rgba(0,0,255,0.2)", borderWidth: 2, tension: 0.3
+                            }]
+                        },
+                        options: { responsive: true, scales: { y: { beginAtZero: true } } }
+                    });
+        }
+
+        function updateChart(sensorId, value, timestamp, date, isOffline, monthlyAvg) {
+                    if (!charts[sensorId]) createChart(sensorId, monthlyAvg);
+                    const chart = charts[sensorId];
+                    chart.data.labels.push(timestamp);
+                    chart.data.datasets[0].data.push(value);
+                    if (chart.data.labels.length > 100) {
+                        chart.data.labels.shift(); chart.data.datasets[0].data.shift();
+                    }
+                    chart.update();
+                    const titleEl = document.getElementById(`title_${sensorId}`);
+                    if (titleEl) titleEl.innerHTML = isOffline ? `${sensorId} <span class="offline-badge">(Offline)</span>` : sensorId;
+        }
+
+        // reinitialize after slots refresh
+        function reinitializeChartsAfterSlotUpdate() {
+                    document.querySelectorAll('[id^="chart_"]').forEach(canvas => {
+                        const id = canvas.id.replace('chart_', '');
+                        if (!charts[id]) createChart(id, null);
+                    });
+        }
+
+        // handle chart type dropdowns
+        function changeChartType(sensorId, type) {
+                    localStorage.setItem(`chartType_${sensorId}`, type);
+                    if (charts[sensorId]) {
+                        charts[sensorId].destroy();
+                        createChart(sensorId, null);
+                    }
+        }
+
+            function refreshSlots() {
+                fetch("{% url 'slots_partial' %}")
+                    .then(response => response.json())
+                    .then(data => {
+                        document.getElementById("slots-container").innerHTML = data.html;
+                    })
+                    .catch(err => console.error("Error refreshing slots:", err));
+            }
+
+            // Auto-refresh every 30 seconds
+            setInterval(refreshSlots, 30000);
+    </script>
+</body>
+</html>
+

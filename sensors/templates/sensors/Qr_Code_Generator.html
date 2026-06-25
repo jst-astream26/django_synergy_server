@@ -1,0 +1,83 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>QR Generator</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+</head>
+<body>
+
+    <h3>Enter a URL:</h3>
+
+    <input type="text" id="urlInput" placeholder="Enter URL here" style="width: 300px;">
+    <button onclick="makeQR()">Generate QR</button>
+
+    <h3>QR Code:</h3>
+    <canvas id="qrcode"></canvas>
+
+    <script>
+function makeQR() {
+            const url = document.getElementById("urlInput").value.trim();
+
+            if (!url) {
+                alert("Please enter a URL");
+                return;
+            }
+
+            // Clear previous QR code
+            const canvas = document.getElementById("qrcode");
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Generate new QR
+            QRCode.toCanvas(
+                canvas,
+                url,
+                { width: 220 },
+                function (error) {
+                    if (error) {
+                        console.error(error);
+                        alert("Invalid URL or data!");
+                    } else {
+                        console.log("QR generated");
+                    }
+                }
+            );
+}
+    </script>
+
+</body>
+</html>
+
+
+
+
+<!--<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>QR Test</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+</head>
+<body>
+
+    <h3>QR Code:</h3>
+    <canvas id="qrcode"></canvas>
+
+    <script>
+    const url = "http://192.168.1.37:8000/home/";
+
+    // IMPORTANT: use toCanvas(), NOT toCanvas(document.getElement...)
+    QRCode.toCanvas(
+        document.getElementById("qrcode"),
+        String(url),       // ensure it's a valid string
+        { width: 200 },    // optional
+        function (error) {
+            if (error) console.error(error);
+            else console.log("QR generated!");
+        }
+    );
+    </script>
+
+</body>
+</html>-->

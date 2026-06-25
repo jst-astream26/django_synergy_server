@@ -1,0 +1,197 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dynamic Multi-Sensor Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 10px;
+            background: #f7f7f7;
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        .grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .sensor-panel {
+            background: #fff;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            padding: 10px;
+            flex: 1 1 400px;
+            max-width: 600px;
+            box-shadow: 0px 2px 6px rgba(0,0,0,0.1);
+        }
+
+        canvas {
+            width: 100% !important;
+            height: 250px !important;
+        }
+    </style>
+</head>
+<body>
+    <h2>📊 Dynamic Multi-Sensor Dashboard</h2>
+    <div class="grid" id="sensorGrid"></div>
+
+    <script>
+        const wsUrl = `ws://${window.location.hostname}:${window.location.port || 8000}/ws/dashboard/`;
+        const socket = new WebSocket(wsUrl);
+
+        const charts = {};
+
+        function createChart(sensorId) {
+            const panel = document.createElement("div");
+            panel.className = "sensor-panel";
+            panel.innerHTML = `<h3>${sensorId}</h3><canvas id="chart_${sensorId}"></canvas>`;
+            document.getElementById("sensorGrid").appendChild(panel);
+
+            const ctx = document.getElementById(`chart_${sensorId}`).getContext("2d");
+            charts[sensorId] = new Chart(ctx, {
+                type: "line",
+                data: { labels: [], datasets: [{ label: sensorId, data: [], borderColor: "blue", borderWidth: 2 }] },
+                options: { responsive: true }
+            });
+        }
+
+        function updateChart(sensorId, value, timestamp) {
+            if (!charts[sensorId]) {
+                createChart(sensorId);
+            }
+            const chart = charts[sensorId];
+            chart.data.labels.push(timestamp);
+            chart.data.datasets[0].data.push(value);
+            if (chart.data.labels.length > 50) {
+                chart.data.labels.shift();
+                chart.data.datasets[0].data.shift();
+            }
+            chart.update();
+        }
+
+        socket.onmessage = (event) => {
+            const msg = JSON.parse(event.data);
+
+            if (msg.type === "history") {
+                for (const [sensorId, readings] of Object.entries(msg.data)) {
+                    readings.reverse().forEach(r => updateChart(sensorId, r.value, r.timestamp));
+                }
+            }
+
+            if (msg.type === "update") {
+                const { sensor_id, value, timestamp } = msg.data;
+                updateChart(sensor_id, value, timestamp);
+            }
+        };
+    </script>
+
+
+    <!--<script>
+        const charts = {};
+        const ws = new WebSocket(`ws://${window.location.hostname}:8000/ws/dashboard/`);
+
+        ws.onmessage = (event) => {
+            const data = JSON.parse(event.data);
+            const sensorId = data.sensor_id;
+            const value = data.value;
+            const timestamp = data.timestamp;
+
+            if (!charts[sensorId]) {
+                createChart(sensorId);
+            }
+            updateChart(sensorId, timestamp, value);
+        };
+    </script>-->
+    <!--<script>
+        const serverHost = window.location.hostname;
+        const serverPort = window.location.port || 8050;
+
+        const charts = {};  // Hold chart instances
+        const sockets = {}; // Hold websocket connections
+
+        function createChart(sensorId) {
+            if (charts[sensorId]) return; // Already exists
+
+            const panel = document.createElement("div");
+            panel.className = "sensor-panel";
+            panel.innerHTML = `<h3>${sensorId}</h3><canvas id="chart_${sensorId}"></canvas>`;
+            document.getElementById("sensorGrid").appendChild(panel);
+
+            const ctx = document.getElementById(`chart_${sensorId}`).getContext("2d");
+            charts[sensorId] = new Chart(ctx, {
+                type: "line",
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: sensorId,
+                        data: [],
+                        borderColor: "blue",
+                        borderWidth: 2,
+                        fill: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    animation: false,
+                    scales: {
+                        x: { title: { display: true, text: "Time" } },
+                        y: { title: { display: true, text: "Value" } }
+                    }
+                }
+            });
+        }
+
+        function connectSensor(sensorId) {
+            if (sockets[sensorId]) return; // Already connected
+
+            const wsUrl = `ws://${serverHost}:${serverPort}/ws/sensor/${sensorId}/`;
+            const socket = new WebSocket(wsUrl);
+            sockets[sensorId] = socket;
+
+            socket.onopen = () => {
+                console.log(`✅ Connected to ${sensorId}`);
+                createChart(sensorId);
+            };
+
+            socket.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                if (data.value !== undefined && charts[sensorId]) {
+                    const timestamp = new Date().toLocaleTimeString();
+                    let chart = charts[sensorId];
+                    chart.data.labels.push(timestamp);
+                    chart.data.datasets[0].data.push(data.value);
+
+                    if (chart.data.labels.length > 50) {
+                        chart.data.labels.shift();
+                        chart.data.datasets[0].data.shift();
+                    }
+                    chart.update();
+                }
+            };
+
+            socket.onclose = () => {
+                console.log(`❌ Disconnected from ${sensorId}`);
+                delete sockets[sensorId];
+            };
+
+            socket.onerror = (err) => console.error(`⚠ Error on ${sensorId}:`, err);
+        }
+
+        // --- Dynamic Discovery Trick ---
+        // If you know sensor IDs in advance, just list them here:
+        // const sensors = ["MOTOR1", "MOTOR2", "MOTOR3"];
+        // sensors.forEach(id => connectSensor(id));
+
+        // Otherwise: poll server for active sensor IDs (needs Django endpoint).
+        // Example with dummy sensors (remove later):
+        ["MOTOR1", "MOTOR2", "MOTOR3"].forEach(id => connectSensor(id));
+    </script>-->
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+    <p>The queryset object:</p>
+
+    {{ userdata }}
+
+    <p>Loop through the items:</p>
+
+    <table border='1'>
+        <tr>
+            <th>ID</th>
+            <th>Customer_name</th>
+            <th>Instrument</th>
+        </tr>
+        {% for x in userdata %}
+        <tr>
+            <td>{{ x.id }}</td>
+            <td>{{ x.customer.user_details.nameField }}</td>
+            <td>{{ x.instrument.instrument.device_name }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+</body>
+</html>

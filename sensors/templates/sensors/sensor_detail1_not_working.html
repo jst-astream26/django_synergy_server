@@ -1,0 +1,211 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Sensor Detail</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+
+        .sensor-header {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+            .sensor-header img {
+                max-width: 120px;
+                max-height: 120px;
+                margin-right: 20px;
+                border-radius: 8px;
+                border: 1px solid #ccc;
+            }
+
+        .sensor-meta {
+            flex-grow: 1;
+        }
+
+            .sensor-meta h2 {
+                margin: 0;
+            }
+
+        .characteristics {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #444;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 450px;
+        }
+    </style>
+</head>
+<body>
+    <div class="sensor-header">
+        <img id="sensorImage" src="" alt="Sensor image" style="display:none;">
+        <div class="sensor-meta">
+            <h2 id="sensorTitle">Loading...</h2>
+            <p id="sensorLocation"></p>
+            <p id="sensorDescription"></p>
+            <div class="characteristics" id="sensorCharacteristics"></div>
+        </div>
+    </div>
+
+    <div class="chart-container">
+        <canvas id="sensorChart"></canvas>
+    </div>
+
+    <script>
+        const sensorId = "{{ sensor_id }}";  // from Django view
+        const wsUrl = `ws://${window.location.hostname}:${window.location.port || 8000}/ws/sensor/${sensorId}/`;
+        const socket = new WebSocket(wsUrl);
+
+        let chart;
+        let thresholds = { under: null, over: null, avg: null };
+        let bandLabels = [];
+
+        const bandColors = [
+            "blue", "green", "orange", "purple", "teal", "brown"
+        ];
+
+        function createChart(sensorType) {
+            const ctx = document.getElementById("sensorChart").getContext("2d");
+
+            // determine bands per sensor type
+            if (sensorType === "single_phase") {
+                bandLabels = ["Current", "Voltage"];
+            } else if (sensorType === "three_phase") {
+                bandLabels = ["Ir", "Iy", "Ib", "Vr", "Vy", "Vb"];
+            } else if (sensorType === "temperature") {
+                bandLabels = ["Temperature"];
+            }
+
+            // datasets for each band
+            const datasets = bandLabels.map((label, idx) => ({
+                label: label,
+                data: [],
+                borderColor: bandColors[idx % bandColors.length],
+                backgroundColor: `${bandColors[idx % bandColors.length]}33`,
+                borderWidth: 2,
+                fill: false
+            }));
+
+            // threshold lines
+            datasets.push({
+                label: "Over Threshold",
+                data: [],
+                borderColor: "red",
+                borderDash: [5, 5],
+                pointRadius: 0,
+                fill: false
+            });
+            datasets.push({
+                label: "Under Threshold",
+                data: [],
+                borderColor: "orange",
+                borderDash: [5, 5],
+                pointRadius: 0,
+                fill: false
+            });
+            datasets.push({
+                label: "Average",
+                data: [],
+                borderColor: "black",
+                borderDash: [2, 2],
+                borderWidth: 2,
+                pointRadius: 0,
+                fill: false
+            });
+
+            chart = new Chart(ctx, {
+                type: "line",
+                data: {
+                    labels: [],
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    interaction: { mode: 'index', intersect: false },
+                    scales: {
+                        x: { display: true, title: { display: true, text: "Time" } },
+                        y: { display: true, title: { display: true, text: "Values" } }
+                    }
+                }
+            });
+        }
+
+        function updateChart(values, timestamp) {
+            if (!chart) return;
+
+            chart.data.labels.push(new Date(timestamp).toLocaleTimeString());
+
+            // add each band value
+            bandLabels.forEach((label, idx) => {
+                chart.data.datasets[idx].data.push(values[idx] ?? null);
+            });
+
+            // shift if too many points
+            if (chart.data.labels.length > 100) {
+                chart.data.labels.shift();
+                chart.data.datasets.forEach(ds => ds.data.shift());
+            }
+
+            // threshold bands
+            if (thresholds.over !== null) {
+                chart.data.datasets[bandLabels.length].data =
+                    Array(chart.data.labels.length).fill(thresholds.over);
+            }
+            if (thresholds.under !== null) {
+                chart.data.datasets[bandLabels.length + 1].data =
+                    Array(chart.data.labels.length).fill(thresholds.under);
+            }
+            if (thresholds.avg !== null) {
+                chart.data.datasets[bandLabels.length + 2].data =
+                    Array(chart.data.labels.length).fill(thresholds.avg);
+            }
+
+            chart.update();
+        }
+
+        socket.onmessage = (event) => {
+            const msg = JSON.parse(event.data);
+
+            if (msg.type === "metadata") {
+                const d = msg.data;
+                document.getElementById("sensorTitle").textContent = `${d.sensor_id} (${d.sensor_type})`;
+                document.getElementById("sensorLocation").textContent = `📍 Location: ${d.location || "N/A"}`;
+                document.getElementById("sensorDescription").textContent = d.description || "";
+
+                const chars = d.characteristics.filter(c => c).map(c => `<div>• ${c}</div>`).join("");
+                document.getElementById("sensorCharacteristics").innerHTML = chars;
+
+                if (d.image) {
+                    const img = document.getElementById("sensorImage");
+                    img.src = d.image;
+                    img.style.display = "block";
+                }
+
+                thresholds.under = d.thresholds.under;
+                thresholds.over = d.thresholds.over;
+
+                createChart(d.sensor_type);
+            }
+
+            if (msg.type === "history") {
+                msg.data.readings.reverse().forEach(r => {
+                    updateChart(r.values, r.timestamp);
+                });
+                thresholds.avg = msg.data.thresholds.avg;
+            }
+
+            if (msg.type === "update") {
+                thresholds.avg = msg.data.thresholds.avg;
+                updateChart(msg.data.values, msg.data.timestamp);
+            }
+        };
+    </script>
+</body>
+</html>

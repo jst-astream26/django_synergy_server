@@ -1,0 +1,141 @@
+<!-- modTest/templates/modTest/room.html -->
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" type="text/css" href="css/bootstrap.css" />
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.4/dist/jquery.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+    <script src="js/bootstrap.bundle.min.js"></script>
+    <title>Chat Room</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        .chatBox {
+            margin-top: 1%;
+            margin-left: 70%;
+            padding: 2px;
+            background-color: crimson;
+        }
+
+        .flex-container {
+            display: flex;
+            flex-wrap: nowrap;
+            flex-direction: row;
+            background-color: rgb(92, 82, 113);
+            min-height: 500px;
+            width: 100%;
+        }
+
+        .flex-child1 {
+            flex: 75%;
+            max-height: initial;
+            background-color: aliceblue;
+            border: 2px solid rgb(245, 116, 52);
+            margin: 5px;
+            overflow: auto;
+        }
+
+        .flex-child2 {
+            flex: 25%;
+            max-height: initial;
+            background-color: rgb(5, 159, 161);
+            border: 2px solid rgb(245, 116, 52);
+            margin: 5px;
+            overflow: auto;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        table, th, td {
+            border: 1px solid black;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+        }
+
+        @media (max-width: 600px) {
+            .flex-container {
+                flex: 100%;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div>
+        <h1 style="margin: 2px; background-color: darkslategray; text-align: center; color: white;">Welcome to Kiriburu</h1>
+    </div>
+    <div class="flex-container">
+        <div class="flex-child1">
+            <table id="myTable">
+                <thead>
+                    <tr>
+                        <th>Device_Id</th>
+                        <th>Username</th>
+                        <th>Device_name</th>
+                        <!--<th>Name</th>
+                        <th>Image</th>
+                        <th>Status</th>
+                        <th>Value</th>
+                        <th>Link</th>-->
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- Table rows will be added here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {{ userdata }}
+    <script>
+        // Sample data representing items
+        //const items = [
+        //    { name: "Item 1", imgSrc: "item1.jpg", link: "https://www.example.com/item1" },
+        //    { name: "Item 2", imgSrc: "item2.jpg", link: "https://www.example.com/item2" },
+        //    // Add more items as needed
+        //];
+
+        // Function to add rows to the table
+        function addRowsToTable() {
+            const tableBody = document.getElementById("tableBody");
+            //{% for x in userdata %}
+            //<tr>
+            //    <td>{{ x.id }}</td>
+            //    <td>{{ x.customer.user_details.nameField }}</td>
+            //    <td>{{ x.instrument.instrument.device_name }}</td>
+            //</tr>
+            //{% endfor %}
+            for (item of userdata) {
+                const row = tableBody.insertRow();
+                row.insertCell(0).textContent = item.id;
+                row.insertCell(1).textContent = item.customer.user_details.nameField;
+                row.insertCell(2).textContent = item.instrument.instrument.device_name;
+                //const imageCell = row.insertCell(1);
+                //const image = document.createElement("img");
+                //image.src = "ultrasonic_sensor1.jpg";
+                //image.alt = `${item.name} Image`;
+                //image.width = 50;
+                //image.height = 50;
+                //imageCell.appendChild(image);
+                //const linkCell = row.insertCell(2);
+                //const link = document.createElement("a");
+                //link.href = item.link;
+                //link.textContent = `Visit ${item.name}`;
+                //linkCell.appendChild(link);
+            }
+        }
+
+        // Call the function to add rows when the page loads
+        window.onload = addRowsToTable;
+    </script>
+</body>
+</html>

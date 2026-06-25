@@ -1,0 +1,65 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Motor Monitoring Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <h2>⚡ Motor Current Monitoring</h2>
+
+    <label for="chartType">Choose Chart Type:</label>
+    <select id="chartType" onchange="renderChart()">
+        <option value="line">Line</option>
+        <option value="bar">Bar</option>
+        <option value="radar">Radar</option>
+    </select>
+
+    <canvas id="sensorChart" width="400" height="200"></canvas>
+    <audio id="buzzer" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg"></audio>
+    <div id="alertBox" style="color:red; font-weight:bold;"></div>
+
+    <script>
+    let chart;
+    let dataLabels = [];
+    let dataValues = [];
+
+    function renderChart(type="line") {
+      const ctx = document.getElementById('sensorChart').getContext('2d');
+      if (chart) chart.destroy();
+      chart = new Chart(ctx, {
+        type: type,
+        data: {
+          labels: dataLabels,
+          datasets: [{
+            label: 'Current (A)',
+            data: dataValues,
+            borderColor: 'blue',
+            backgroundColor: 'rgba(54,162,235,0.5)',
+            fill: false,
+          }]
+        },
+        options: { responsive: true }
+      });
+    }
+
+    renderChart();
+
+    const socket = new WebSocket("ws://" + window.location.host + "/ws/sensors/");
+    socket.onmessage = function(e) {
+      const msg = JSON.parse(e.data);
+      dataLabels.push(msg.timestamp);
+      dataValues.push(msg.value);
+      if (dataLabels.length > 20) {
+        dataLabels.shift(); dataValues.shift();
+      }
+      renderChart(document.getElementById("chartType").value);
+
+      if (msg.anomaly) {
+        document.getElementById("alertBox").innerText =
+          "⚠️ Anomaly detected on " + msg.sensor + ": " + msg.value + " A";
+        document.getElementById("buzzer").play();
+      }
+    }
+    </script>
+</body>
+</html>

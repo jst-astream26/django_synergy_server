@@ -1,0 +1,106 @@
+﻿<div class="flex-container2">
+    {% for slot, sensor in slots.items %}
+    <div class="flex-container3 sensor-card" id="slot_{{ slot }}">
+        <div class="flex-child3">
+            {% if sensor.image %}
+            <img src="{{ sensor.image.url }}" alt="{{ sensor.sensor_id }}" class="sensor-image">
+            {% endif %}
+            <h3 id="title_{{ sensor.sensor_id }}">
+                <a href="{% url 'sensors:sensor_detail' sensor.sensor_id %}">
+                    {{ sensor.sensor_id }} ({{ sensor.sensor_type }})
+                </a>
+            </h3>
+            {% if sensor.description %}
+            <div class="sensor-description">{{ sensor.description }}</div>
+            {% endif %}
+
+            <form method="POST" action="{% url 'sensors:update_dashboard_choice' %}">
+                {% csrf_token %}
+                <input type="hidden" name="slot" value="{{ slot }}">
+                <label>
+                    Sensor:
+                    <select name="sensor_id" onchange="this.form.submit()">
+                        {% for s in sensors %}
+                        <option value="{{ s.sensor_id }}" {% if s.sensor_id == sensor.sensor_id %}selected{% endif %}>
+                            {{ s.sensor_id }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </label>
+            </form>
+
+            <div class="chart-options">
+                <label>
+                    Type:
+                    <select onchange="if(charts['{{ sensor.sensor_id }}']) changeChartType('{{ sensor.sensor_id }}', this.value)">
+                        <option value="line">Line</option>
+                        <option value="bar">Bar</option>
+                        <option value="radar">Radar</option>
+                    </select>
+                </label>
+            </div>
+
+            <div class="actions-inline">
+                <a href="{% url 'sensors:sensor_detail' sensor.sensor_id %}" class="details-btn">🔍 Details</a>
+            </div>
+        </div>
+        <!--<div class="flex-child4">
+            <div style="position:relative; width:100%; min-height:280px;">
+                <canvas id="chart_{{ sensor.sensor_id }}" style="width:100%; height:280px;"></canvas>
+            </div>
+
+            <div class="chart-controls" id="controls_{{ sensor.sensor_id }}">
+                <div class="top-row">
+                    <button id="play_{{ sensor.sensor_id }}" class="btn-play" type="button">⏸ Pause</button>
+                    <input type="range" id="scroll_{{ sensor.sensor_id }}" min="0" max="0" value="0" step="1">
+                    <span id="scroll_label_{{ sensor.sensor_id }}"></span>
+                </div>
+                <div id="live_values_{{ sensor.sensor_id }}" class="live-values-box"></div>
+                <div class="bottom-row">
+                    <select id="timeRange_{{ sensor.sensor_id }}" onchange="onTimeRangeChange('{{ sensor.sensor_id }}', this.value)">
+                        <option value="seconds">Sec</option>
+                        <option value="minutes">Min</option>
+                        <option value="hours">Hr</option>
+                    </select>
+                </div>
+            </div>-->
+
+            <!-- 🟢 Thresholds Form -->
+            <!--<form class="threshold-form" id="thresholdForm_{{ sensor.sensor_id }}" onsubmit="return updateThresholds('{{ sensor.sensor_id }}');">
+                <div class="threshold-row">
+                    <label for="over_{{ sensor.sensor_id }}">Overcurrent Threshold (A):</label>
+                    <input type="number" id="over_{{ sensor.sensor_id }}" name="overcurrent" value="{{ sensor.overcurrent_threshold }}" step="0.1" min="0">
+                </div>
+                <div class="threshold-row">
+                    <label for="under_{{ sensor.sensor_id }}">Undercurrent Threshold (A):</label>
+                    <input type="number" id="under_{{ sensor.sensor_id }}" name="undercurrent" value="{{ sensor.undercurrent_threshold }}" step="0.1" min="0">
+                </div>
+                <button type="submit" class="btn-save">💾 Save</button>
+            </form>
+        </div>-->
+
+
+        <div class="flex-child4">
+            <div style="position:relative; width:100%; min-height:280px;">
+                <canvas id="chart_{{ sensor.sensor_id }}" style="width:100%; height:280px;"></canvas>
+            </div>
+
+            <div class="chart-controls" id="controls_{{ sensor.sensor_id }}">
+                <div class="top-row">
+                    <button id="play_{{ sensor.sensor_id }}" class="btn-play" type="button">⏸ Pause</button>
+                    <input type="range" id="scroll_{{ sensor.sensor_id }}" min="0" max="0" value="0" step="1">
+                    <span id="scroll_label_{{ sensor.sensor_id }}"></span>
+                </div>
+                <div id="live_values_{{ sensor.sensor_id }}" class="live-values-box"></div>
+                <div class="bottom-row">
+                    <select id="timeRange_{{ sensor.sensor_id }}" onchange="onTimeRangeChange('{{ sensor.sensor_id }}', this.value)">
+                        <option value="seconds">Sec</option>
+                        <option value="minutes">Min</option>
+                        <option value="hours">Hr</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>

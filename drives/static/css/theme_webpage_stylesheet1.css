@@ -1,0 +1,185 @@
+﻿:root {
+    /* customize colors & scale here */
+    --bg-dark: #03192b; /* page background */
+    --bg-mid: #052a42; /* subtle gradient */
+    --trace: #0377d6; /* main trace color */
+    --trace-2: #0aa3ff; /* lighter trace (glow) */
+    --node: #36f0ff; /* node glow color */
+    --accent: rgba(10,163,255,0.06); /* faint accent */
+    --scale: 1; /* global scale for pattern (1 = default) */
+    --glow-speed: 3s; /* animation speed */
+}
+
+/* Root container: full-screen background */
+.pcb-bg {
+    position: relative;
+    min-height: 100vh;
+    background: radial-gradient(circle at 20% 10%, rgba(6,40,70,0.25), transparent 12%), linear-gradient(180deg, var(--bg-dark), var(--bg-mid));
+    overflow: hidden;
+    transform: translateZ(0);
+}
+
+/* overlay to host layered CSS patterns */
+.pcb-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none; /* allows clicks through if desired */
+}
+
+    /* layer: faint grid / blueprint */
+    .pcb-overlay::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image:
+        /* fine circuitry lines (diagonal faint grid) */
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.02) 0 1px, transparent 1px 40px), repeating-linear-gradient(-45deg, rgba(255,255,255,0.01) 0 1px, transparent 1px 60px);
+        mix-blend-mode: overlay;
+        opacity: 0.6;
+        transform: scale(var(--scale));
+        filter: blur(.2px);
+    }
+
+    /* layer: long traces using repeating-linear-gradients and rotated blocks */
+    .pcb-overlay .traces {
+        position: absolute;
+        inset: 0;
+        background-image: linear-gradient(90deg, rgba(0,0,0,0) 0 15%, rgba(255,255,255,0.02) 15% 16%, rgba(0,0,0,0) 16% 100%), repeating-linear-gradient(90deg, transparent 0 40px, linear-gradient(90deg, rgba(0,0,0,0), rgba(0,0,0,0)) 40px 41px);
+        opacity: 0.12;
+        transform: scale(var(--scale));
+        pointer-events: none;
+    }
+
+    /* main PCB trace layer (horizontal + vertical tracks, thicker) */
+    .pcb-overlay .tracks {
+        position: absolute;
+        inset: 0;
+        background-image:
+        /* horizontal thicker tracks */
+        repeating-linear-gradient(0deg, transparent 0 48px, linear-gradient(0deg, rgba(3,119,214,0.18), rgba(3,119,214,0.18)) 48px 54px),
+        /* vertical thinner tracks */
+        repeating-linear-gradient(90deg, transparent 0 120px, linear-gradient(90deg, rgba(10,163,255,0.08), rgba(10,163,255,0.08)) 120px 124px);
+        mix-blend-mode: screen;
+        opacity: 0.9;
+        transform: scale(var(--scale));
+        filter: saturate(1.2) blur(.15px);
+    }
+
+    /* accent block shapes to mimic chips and connectors (pseudo elements) */
+    .pcb-overlay .chips {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+    }
+
+        .pcb-overlay .chips::before,
+        .pcb-overlay .chips::after {
+            content: "";
+            position: absolute;
+            width: 260px;
+            height: 160px;
+            left: 12%;
+            top: 22%;
+            background: linear-gradient(180deg, rgba(0,0,0,0.15), rgba(3,119,214,0.06));
+            border-radius: 8px;
+            box-shadow: 0 0 40px rgba(3,119,214,0.06) inset;
+            transform: rotate(-4deg) scale(.98);
+            opacity: .9;
+        }
+
+        .pcb-overlay .chips::after {
+            left: auto;
+            right: 6%;
+            top: 38%;
+            transform: rotate(6deg) scale(.9);
+            width: 320px;
+            height: 200px;
+        }
+
+/* glowing nodes (random-ish positions) */
+.pcb-nodes {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.pcb-node {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #ffffff, var(--node));
+    box-shadow: 0 0 10px rgba(54,240,255,0.25), 0 0 26px rgba(10,163,255,0.18), 0 0 60px rgba(10,163,255,0.12);
+    opacity: 0.95;
+    transform: translateZ(0);
+    animation: pcb-node-pulse var(--glow-speed) ease-in-out infinite;
+}
+
+/* pulse animation for nodes */
+@keyframes pcb-node-pulse {
+    0% {
+        transform: scale(0.85);
+        filter: drop-shadow(0 0 8px rgba(10,163,255,0.12));
+    }
+
+    50% {
+        transform: scale(1.15);
+        filter: drop-shadow(0 0 20px rgba(10,163,255,0.28));
+    }
+
+    100% {
+        transform: scale(0.85);
+        filter: drop-shadow(0 0 8px rgba(10,163,255,0.12));
+    }
+}
+
+/* subtle moving glow sweep */
+.pcb-overlay .glow-sweep {
+    position: absolute;
+    left: -40%;
+    top: -10%;
+    width: 60%;
+    height: 120%;
+    background: linear-gradient(90deg, rgba(10,163,255,0.02), rgba(10,163,255,0.06), rgba(10,163,255,0.02));
+    transform: rotate(-12deg);
+    animation: sweep 12s linear infinite;
+    mix-blend-mode: overlay;
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+@keyframes sweep {
+    0% {
+        left: -60%
+    }
+
+    100% {
+        left: 120%
+    }
+}
+
+/* central content styling (z-index above background) */
+.content {
+    position: relative;
+    z-index: 10;
+    pointer-events: auto;
+    padding: 40px;
+    color: #e6f7ff;
+    max-width: 1100px;
+    margin: 40px auto;
+    backdrop-filter: blur(6px) saturate(1.05);
+}
+
+/* small responsive tweak */
+@media (max-width: 800px) {
+    :root {
+        --scale: 0.75;
+    }
+
+    .pcb-node {
+        width: 10px;
+        height: 10px;
+    }
+}
+
+/* helper: place some sample nodes via inline HTML or JS */

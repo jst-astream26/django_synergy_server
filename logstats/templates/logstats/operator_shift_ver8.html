@@ -1,0 +1,148 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Operator Shift Log</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link rel="stylesheet" href="{% static 'css/operator_shift_stylesheet.css' %}">
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+</head>
+
+<body>
+
+    <div class="page-wrapper">
+        <!-- ================= HEADER ================= -->
+        <header class="header">
+            <h2>Shift {{ shift.shift }} | {{ shift.date }}</h2>
+            <div class="meta">
+                Operators: {{ shift.operator_1 }}{% if shift.operator_2 %}, {{ shift.operator_2 }}{% endif %}
+                | Supervisor: {{ shift.supervisor }}
+                | Time: {{ now|date:"H:i" }}
+            </div>
+        </header>
+
+        <!-- ================= KPI DASHBOARD ================= -->
+        <section class="kpi-dashboard">
+
+            <!-- -------- Shift KPIs -------- -->
+            <section class="shift-kpi-section"
+                     hx-get="{% url 'logstats:shift_kpis_partial' shift.id %}"
+                     hx-trigger="load, every 5s"
+                     hx-target="this"
+                     hx-swap="innerHTML">
+                <p class="muted">Loading shift KPIs…</p>
+            </section>
+
+        </section>
+
+        <section class="lines-dashboard">
+
+            <div class="line-column line-a"
+                 hx-get="{% url 'logstats:line_dashboard_partial' shift.id %}"
+                 hx-vals='{"line":"A"}'
+                 hx-trigger="load, every 5s"
+                 hx-target="this"
+                 hx-swap="innerHTML">
+
+                <p class="muted">Loading Line A…</p>
+            </div>
+
+            <div class="line-column line-b"
+                 hx-get="{% url 'logstats:line_dashboard_partial' shift.id %}"
+                 hx-vals='{"line":"B"}'
+                 hx-trigger="load, every 5s"
+                 hx-target="this"
+                 hx-swap="innerHTML">
+
+                <p class="muted">Loading Line B…</p>
+            </div>
+        </section>
+
+
+        <!-- ================= FOOTER ================= -->
+        <footer class="page-footer">
+            <div class="signature">Supervisor Signature</div>
+            <button onclick="window.print()">🖨 Print</button>
+        </footer>
+    </div>
+
+    
+
+    <script>
+        function recalcTrips() {
+            const a = parseInt($('#trip_a_line').val()) || 0;
+            const b = parseInt($('#trip_b_line').val()) || 0;
+            $('#total_trips').val(a + b);
+        }
+
+        // Recalculate live
+        $('#trip_a, #trip_b').on('input', recalcTrips);
+
+        // Calculate once on page load
+        $(document).ready(recalcTrips);
+    </script>
+
+    <script>
+        $('#shift-kpi-form').on('submit', function (e) {
+            e.preventDefault();
+
+            $.post(
+                "{% url 'logstats:update_shift_kpis' shift.id %}",
+                $(this).serialize(),
+                function (resp) {
+                    if (resp.status === "success") {
+                        alert("Saved");
+                    } else {
+                        alert(resp.message || "Error");
+                    }
+                }
+            );
+        });
+    </script>
+    <!--<script>
+        /* ================= CSRF ================= */
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie) {
+                document.cookie.split(';').forEach(cookie => {
+                    cookie = cookie.trim();
+                    if (cookie.startsWith(name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    }
+                });
+            }
+            return cookieValue;
+        }
+
+        $.ajaxSetup({
+            headers: { "X-CSRFToken": getCookie("csrftoken") }
+        });
+
+        /* ================= STATE ================= */
+        let autoRefreshEnabled = true;
+
+        /* Pause refresh while user is interacting */
+        $(document).on('focus', 'input, textarea, select', () => autoRefreshEnabled = false);
+        $(document).on('blur', 'input, textarea, select', () => autoRefreshEnabled = true);
+
+        /* ================= AUTO REFRESH ================= */
+        function refreshPlantLogs() {
+            if (!autoRefreshEnabled) return;
+
+            $.get(
+                "{% url 'logstats:operator_shift_logs_partial' shift.id %}",
+                function (html) {
+                    $('#log-panel').html(html);
+                }
+            );
+        }
+
+        /* ================= INIT ================= */
+        $(document).ready(function () {
+            refreshPlantLogs();                 // initial load
+            setInterval(refreshPlantLogs, 5000); // every 5 seconds
+        });
+    </script>-->
+</body>
+</html>

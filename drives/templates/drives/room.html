@@ -1,0 +1,1064 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>PLC Dashboard</title>
+    <style>
+            body {
+                font-family: Arial;
+            }
+
+            .flex-container {
+                display: flex;
+                flex-direction: row;
+                width: 100%;
+            }
+
+            .flex-child1 {
+                width: 70%;
+            }
+
+            .flex-child2 {
+                width: 30%;
+                padding: 10px;
+            }
+            * {
+                box-sizing: border-box;
+            }
+
+            .top-bar {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                width: 100%;
+                background: #222;
+                color: white;
+                padding: 10px 20px;
+                box-sizing: border-box;
+                flex-wrap: nowrap; /* prevent wrapping */
+            }
+
+            .bar-section.left {
+                display: flex;
+                gap: 20px;
+                flex-wrap: nowrap;
+            }
+
+            .bar-section.right {
+                display: flex;
+                align-items: center;
+            }
+
+            .bar-link {
+                text-decoration: none;
+                color: white;
+                font-weight: 500;
+                transition: color 0.2s;
+            }
+
+                .bar-link:hover {
+                    color: #00c0ff;
+                }
+
+            .clock {
+                font-size: 1rem;
+                font-family: monospace;
+            }
+
+            .chatBox {
+                margin-top: 1%;
+                margin-left: 70%;
+                padding: 2px;
+                background-color: crimson;
+            }
+
+            .flex-container {
+                display: flex;
+                flex-wrap: nowrap;
+                flex-direction: row;
+                background-color: rgb(92, 82, 113);
+                min-height: initial;
+                width: 100%;
+            }
+
+            .flex-child1 {
+                flex: 75%;
+                max-height: 100%;
+                background-color: aliceblue;
+                border: 2px solid rgb(245, 116, 52);
+                margin: 5px;
+                overflow: auto;
+            }
+
+            .flex-child2 {
+                flex: 25%;
+                max-height: 100%;
+                background-color: rgb(5, 159, 161);
+                border: 2px solid rgb(245, 116, 52);
+                margin: 5px;
+                overflow: auto;
+            }
+            #myCanvas {
+                width: 1200px;100%;  fill parent width 
+                height: 780px;100%;  fill parent height 
+                border: 1px solid #4dd1f2;
+                display: block;  remove inline gap 
+            }
+
+            @media (max-width: 600px) {
+                .flex-container {
+                    flex: 100%;
+                    flex-direction: column;
+                }
+            }
+            .dim {
+                opacity: 0.4;
+                filter: grayscale(100%);
+                transition: opacity 0.5s ease;
+            }
+    </style>
+</head>
+
+<body>
+    <div>
+        <h1 style="margin: 2px; background-color: darkslategray; text-align: center; color: white;">Welcome to Kiriburu</h1>
+        <!-- NAVIGATION BAR -->
+        <nav class="top-bar">
+            <div class="bar-section left">
+                <a href="{% url 'sensors:home' %}" class="bar-link">Home</a>
+                <a href="{% url 'sensors:dashboard' %}" class="bar-link">Sensors</a>
+                <a href="{% url 'sensors:documents_browser' %}" class="bar-link">Documents</a>
+            </div>
+            <div class="bar-section right">
+                <span id="currentTime" class="clock"></span>
+                <a href="{% url 'sensors:logout' %}" class="logout-btn">Logout</a>
+            </div>
+        </nav>
+    </div>
+    <div class="flex-container">
+        <div class="flex-child1">
+            <canvas id="myCanvas" width="1200" height="650"
+                    style="border:1px solid #4dd1f2; object-fit:cover;"></canvas>
+        </div>
+        <div class="flex-child2">
+            <div id="plantContainer" style="display:flex; flex-wrap:wrap;"></div>
+            <textarea id="plc-log" style="background-color: cornflowerblue; object-fit: cover; width: 100%; height: 10%;"></textarea><br>
+        </div>
+    </div>
+
+    <script>
+
+        // ======================================================================
+        //  GLOBAL ARRAYS — independent PLC states
+        // ======================================================================
+        let plc1_data = new Array(100).fill(-1);
+        let plc2_data = new Array(100).fill(-1);
+
+        // ======================================================================
+        //  CANVAS INITIALIZATION
+        // ======================================================================
+        const canvas = document.getElementById("myCanvas");
+        const ctx = canvas.getContext("2d");
+
+        function redrawCanvas() {
+            //ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            displayVal(plc1_data);
+            displayVal_plc2(plc2_data);
+
+        }
+
+        // Show initial buttons immediately
+        redrawCanvas();
+
+        function resizeCanvas() {
+            const canvas = document.getElementById("myCanvas");
+            canvas.width = canvas.clientWidth;   // real pixel width
+            canvas.height = canvas.clientHeight; // real pixel height
+
+            redrawCanvas(); // re-draw everything
+        }
+
+        window.addEventListener("resize", resizeCanvas);
+        resizeCanvas(); // initial call
+
+
+        // ======================================================================
+        //  WEBSOCKET CONNECTION
+        // ======================================================================
+        let plcSocket = null;
+        let reconnectTimer = null;
+
+        connectPlcSocket();
+
+        function connectPlcSocket() {
+            const wsURL = `ws://${window.location.host}/ws/drives/plc`;
+            plcSocket = new WebSocket(wsURL);
+
+            plcSocket.onopen = () => {
+                log("🟢 Connected to PLC WebSocket");
+                if (reconnectTimer) {
+                    clearInterval(reconnectTimer);
+                    reconnectTimer = null;
+                }
+            };
+
+            plcSocket.onerror = (err) => log("❌ WS Error: " + err);
+            plcSocket.onclose = () => {
+                log("🔴 WebSocket Closed. Retrying...");
+                scheduleReconnect();
+            };
+
+            /*plcSocket.onmessage = (msg) => handlePLCMessage(msg);*/
+            plcSocket.onmessage = (msg) => {
+                const data = JSON.parse(msg.data);
+                if (!data || !data.type || !data.payload) return;
+
+                switch (data.type) {
+
+                    // 🔹 PLC TAG ARRAY
+                    case "mod_message":
+                        handlePLCMessage(data.payload);                     
+                        break;
+
+                    // 🔹 SENSOR (single value)
+                    case "sensor":
+                        updateSensor(data.payload);
+                        break;
+
+                    //// 🔹 ALERTS / EVENTS
+                    //case "alarm":
+                    //    triggerAlarm(data.payload);
+                    //    break;
+
+                    //case "event":
+                    //    logEvent(data.payload);
+                    //    break;
+
+                    default:
+                        console.warn("⚠️ Unknown WS type:", data.type);
+                }
+            };
+        }
+
+        function scheduleReconnect() {
+            if (!reconnectTimer) {
+                reconnectTimer = setInterval(() => {
+                    log("🔁 Attempting reconnect...");
+                    connectPlcSocket();
+                }, 10000);
+            }
+        }
+
+        // ======================================================================
+        //  WEBSOCKET MESSAGE HANDLER
+        // ======================================================================
+
+        function sendCommand() {
+            const input = document.querySelector('#plc-input');
+            const message = input.value.trim();
+
+            if (plcSocket.readyState === WebSocket.OPEN && message) {
+
+                // If the message starts with /cmd ... treat as PLC command
+                if (message.startsWith("/cmd")) {
+                    plcSocket.send(JSON.stringify({
+                        command: message.replace("/cmd ", "")
+                    }));
+                }
+                else {
+                    // User-to-user chat
+                    plcSocket.send(JSON.stringify({
+                        chat: message,
+                        user: CURRENT_USER   // optional
+                    }));
+                }
+
+                input.value = '';
+            }
+        }
+
+        let plcTimeout = {};
+        const TIMEOUT_MS = 15000; // 8 seconds
+
+        function handlePLCMessage(data) {
+            /*let data = JSON.parse(event.data);*/
+
+            // Handle chat
+            if (data.chat) {
+                logToConsole(`💬 ${data.user}: ${data.chat}`);
+                return;
+            }
+
+            // Always treat message as array
+            //let plcList = Array.isArray(data.message)
+            //    ? data.message
+            //    : [data.message];
+            let plcList = Array.isArray(data)
+                ? data
+                : [data];
+
+            plcList.forEach(plc => {
+
+                // ⏳ update per-PLC timestamp
+                plcTimeout[plc.plc_name] = Date.now();
+
+                // 🟢 dispatch to correct renderer
+                if (plc.mapped_array) {
+                    if (plc.plc_name === "CCR") {
+                        plc1_data = plc.mapped_array.slice();
+                        displayVal(plc1_data);
+                        //updateFromPLC(plc1_data);
+                    }
+
+                    if (plc.plc_name === "NFCR") {
+                        plc2_data = plc.mapped_array.slice();
+                        displayVal_plc2(plc2_data);
+                    }
+                }
+            });
+
+            //log("📡 Data → " + event.data);
+            log("📡 Data → " + event);
+
+        }
+
+        setInterval(() => {
+            const now = Date.now();
+
+            Object.keys(plcTimeout).forEach(plcName => {
+                if (now - plcTimeout[plcName] > TIMEOUT_MS) {
+
+                    if (plcName === "CCR") {
+                        plc1_data.fill(-1);      // -1 = gray state (your logic)
+                        displayVal(plc1_data);
+                        log("⚠️ CCR Timeout");
+                    }
+
+                    if (plcName === "NFCR") {
+                        plc2_data.fill(-1);
+                        displayVal_plc2(plc2_data);
+                        log("⚠️ NFCR Timeout");
+                    }
+
+                }
+            });
+
+        }, 10000);  // check every 5 sec
+
+
+        //// ======================================================================
+        ////  SEND A COMMAND
+        //// ======================================================================
+        //document.getElementById("plc-send").onclick = () => {
+        //    let v = document.getElementById("plc-input").value.trim();
+        //    if (!v) return;
+
+        //    if (plcSocket && plcSocket.readyState === WebSocket.OPEN) {
+        //        plcSocket.send(JSON.stringify({ command: v }));
+        //        log("➡️ Sent: " + v);
+        //    } else {
+        //        log("⚠️ Cannot send, WS not connected");
+        //    }
+        //};
+
+        // ======================================================================
+        //  LOG WINDOW
+        // ======================================================================
+        function log(msg) {
+                    const box = document.getElementById("plc-log");
+                    box.value += `${new Date().toLocaleTimeString()} - ${msg}\n`;
+                    box.scrollTop = box.scrollHeight;
+        }
+        function displayVal(res_arr) {
+            var arr = res_arr;
+            var arrLen = arr.length;
+            var Xindex = 0;
+            var Yindex = 0;
+            var temp = 0;
+            var canvas = new Array(100);
+            var ctx;
+
+            // var canva_bgcolor = document.getElementById("myCanvas");
+            // //ctx.globalCompositeOperation = 'destination-over'
+            // ctx.fillStyle = "#0000FF"
+            // ctx.fillRect(0, 0, canva_bgcolor.width, canva_bgcolor.height);
+
+            var deco_Canvas;
+            var deco_ctx;
+
+            deco_Canvas = document.getElementById("myCanvas");
+            deco_ctx = deco_Canvas.getContext("2d");
+            deco_ctx.fillStyle = '#e7feff';//freshair-008080//f08080-salmonpink//dodgerblue-1e90ff//aqua bluee7feff
+            deco_ctx.fillRect(0, 0, 1080, 395);
+            // deco_ctx.fillStyle = '#264348';//freshair
+            // deco_ctx.fillRect(0, 395, 1080, 255);
+
+            //document.write(arrLen);
+            for (let i = 0; i < 37; i++) {
+                canvas[i] = document.getElementById("myCanvas");
+                ctx = canvas[i].getContext("2d");
+
+
+                // document.querySelector('#chat-log').value += (arr[i] + '\n');
+                //colors to represent icon
+                if (arr[i] == 0)
+                    ctx.fillStyle = '#FF0000';//Red
+                else if (arr[i] == 1)
+                    ctx.fillStyle = '#00FF00';//Green
+                else
+                    ctx.fillStyle = '#c3c3c3';//Gray
+
+                //placing the icons
+                Xindex = 20 + (90 * ((i - (i % 2)) / 2));
+                Yindex = (200 * (i % 2)) + 100;
+                //if ((i != 15) || (i != 16) || (i != 17) || (i != 19) || (i != 20) || (i != 21)){
+                if ((i < 14)) {
+                    ctx.fillRect(Xindex, Yindex, 60, 40);
+                }
+                ctx.font = "10px Arial";
+
+                //text on icons
+                switch (i) {
+                    case 0:
+                        ctx.strokeText("Conv_1A", Xindex + 5, Yindex + 20, 50);
+                        break;
+                    case 1:
+                        ctx.strokeText("Conv_1B", Xindex + 5, Yindex + 20, 50);
+                        break;
+                    case 2:
+                        ctx.strokeText("Conv_2A", Xindex + 5, Yindex + 20, 50);
+                        break;
+                    case 3:
+                        ctx.strokeText("Conv_2B", Xindex + 5, Yindex + 20, 50);
+                        break;
+                    case 4:
+                        ctx.strokeText("Conv_4A", Xindex + 5, Yindex + 20, 50);
+                        break;
+                    case 5:
+                        ctx.strokeText("Conv_4B", Xindex + 5, Yindex + 20, 50);
+                        break;
+                    case 6:
+                        ctx.strokeText("Conv_5A", Xindex + 5, Yindex + 20, 50);
+                        break;
+                    case 7:
+                        ctx.strokeText("Conv_5B", Xindex + 5, Yindex + 20, 50);
+                        break;
+                    case 8:
+                        ctx.strokeText("Conv_7A", Xindex + 5, Yindex + 20, 50);
+                        break;
+                    case 9:
+                        ctx.strokeText("Conv_7B", Xindex + 5, Yindex + 20, 50);
+                        break;
+                    case 10:
+                        ctx.strokeText("Conv_8A", Xindex + 5, Yindex + 20, 50);
+                        break;
+                    case 11:
+                        ctx.strokeText("Conv_8B", Xindex + 5, Yindex + 20, 50);
+                        break;
+                    case 12:
+                        ctx.strokeText("Conv_11A", Xindex + 5, Yindex + 20, 50);
+                        break;
+                    case 13:
+                        ctx.strokeText("Conv_11B", Xindex + 5, Yindex + 20, 50);
+                        break;
+                    case 14:
+                        ctx.fillRect(Xindex - 270, Yindex - 150 + 100, 60, 40);
+                        ctx.strokeText("Conv_D4", Xindex - 270 + 5, Yindex - 150 + 100 + 10, 50);
+                        break;
+                    case 15:
+                        ctx.fillRect(Xindex - 270, Yindex - 80 + 130, 60, 40);
+                        ctx.strokeText("Conv_D1", Xindex - 270 + 5, Yindex - 80 + 130 + 10, 50);
+                        break;
+                    case 16:
+                        ctx.fillRect(Xindex - 180, Yindex - 150 + 100, 60, 40);
+                        ctx.strokeText("Conv_D5", Xindex - 180 + 5, Yindex - 150 + 100 + 10, 50);
+                        break;
+                    case 17:
+                        ctx.fillRect(Xindex - 180, Yindex - 80 + 130, 60, 40);
+                        ctx.strokeText("Conv_D2", Xindex - 180 + 5, Yindex - 80 + 130 + 10, 50);
+                        break;
+                    case 18:
+                        ctx.fillRect(Xindex - 180, Yindex - 150 + 100, 60, 40);
+                        ctx.strokeText("PS_A_DS", Xindex - 180 + 5, Yindex - 150 + 100 + 10, 50);
+                        break;
+                    case 19:
+                        ctx.fillRect(Xindex - 180, Yindex - 150 - 180 + 130, 60, 40);
+                        ctx.strokeText("PS_51A1", Xindex - 180 + 5, Yindex - 150 - 180 + 130 + 10, 50);
+                        break;
+                    case 20:
+                        ctx.fillRect(Xindex - 180 - 90, Yindex - 140 + 180 + 160, 60, 40);
+                        ctx.strokeText("PS_51B1", Xindex - 180 - 90 + 5, Yindex - 140 + 180 + 160 + 10, 50);
+                        break;
+                    case 21:
+                        ctx.fillRect(Xindex - 180 - 90, Yindex - 140 + 190, 60, 40);
+                        ctx.strokeText("PS_51B2", Xindex - 180 - 90 + 5, Yindex - 140 + 190 + 10, 50);
+                        break;
+                    case 22:
+                        ctx.fillRect(20 + (90 * ((i - 6) / 2)) - 100, (200 * ((i - 7) % 2)), 60, 40);
+                        ctx.strokeText("Conv_52", 20 + (90 * ((i - 6) / 2)) - 100 + 5, (200 * ((i - 7) % 2)) + 10, 50);
+                        break;
+                    case 23:
+                        ctx.fillRect(20 + (90 * ((i - 6) / 2)) - 80, (200 * ((i - 7) % 2)) + 200, 60, 40);
+                        ctx.strokeText("Conv_53", 20 + (90 * ((i - 6) / 2)) - 80 + 5, (200 * ((i - 7) % 2)) + 200 + 10, 50);
+                        break;
+                    case 24:
+                        ctx.fillRect(Xindex - 360, Yindex - 150 + 100, 60, 40);
+                        ctx.strokeText("SS_13.2", Xindex - 360 + 5, Yindex - 150 + 100 + 10, 50);
+                        break;
+                    case 25:
+                        ctx.fillRect(Xindex - 360, Yindex - 150 - 180 + 130, 60, 40);
+                        ctx.strokeText("SS_13.3", Xindex - 360 + 5, Yindex - 150 - 180 + 130 + 10, 50);
+                        break;
+                    case 26:
+                        ctx.fillRect(Xindex - 450, Yindex - 140 + 180 + 160, 60, 40);
+                        ctx.strokeText("SS_13.4", Xindex - 450 + 5, Yindex - 140 + 180 + 160 + 10, 50);
+                        break;
+                    case 27:
+                        ctx.fillRect(Xindex - 450, Yindex - 140 + 190, 60, 40);
+                        ctx.strokeText("SS_13.5", Xindex - 450 + 5, Yindex - 140 + 190 + 10, 50);
+                        break;
+                    case 28:
+                        ctx.fillRect(Xindex - 470, Yindex, 60, 40);
+                        ctx.strokeText("Conv_15", Xindex - 470 + 5, Yindex + 20, 50);
+                        break;
+                    case 29:
+                        ctx.fillRect(Xindex - 470, Yindex, 60, 40);
+                        ctx.strokeText("Conv_16", Xindex - 470 + 5, Yindex + 20, 50);
+                        break;
+                    case 30:
+                        ctx.fillRect(Xindex - 490, Yindex, 60, 40);
+                        ctx.strokeText("Conv_15_A", Xindex - 490 + 5, Yindex + 10, 50);
+                        break;
+                    case 31:
+                        ctx.fillRect(Xindex - 490, Yindex, 60, 40);
+                        ctx.strokeText("Conv_16_A", Xindex - 490 + 5, Yindex + 10, 50);
+                        break;
+                    case 32:
+                        ctx.fillRect(Xindex - 510, Yindex, 40, 40);
+                        ctx.strokeText("C_36", Xindex - 510 + 5, Yindex + 10, 50);
+                        break;
+                    case 33:
+                        ctx.fillRect(Xindex - 510, Yindex, 40, 40);
+                        ctx.strokeText("C_23", Xindex - 510 + 5, Yindex + 10, 50);
+                        break;
+                    case 34:
+                        ctx.fillRect(Xindex - 540, Yindex, 40, 40);
+                        ctx.strokeText("C_37", Xindex - 540 + 5, Yindex + 10, 50);
+                        break;
+                    case 35:
+                        ctx.fillRect(Xindex - 550, Yindex, 40, 40);
+                        ctx.strokeText("C_24", Xindex - 550 + 5, Yindex + 10, 50);
+                        break;
+                    case 36:
+                        ctx.fillRect(Xindex - 590, Yindex + 200, 40, 40);
+                        ctx.strokeText("C_25", Xindex - 590 + 5, Yindex + 200 + 10, 50);
+                        break;
+
+                    // default:
+                    //     ctx.fillRect(Xindex, Yindex + 300, 100, 40);
+                    //     ctx.strokeText("" + arr[i], Xindex + 5, Yindex + 300 + 10, 50);
+
+                }
+            }
+        }
+
+        function displayVal_plc2(res_arr) {
+            var arr = res_arr;
+            var arrLen = arr.length;
+            var Xindex = 0;
+            var Yindex = 0;
+            var temp = 0;
+            var canvas = new Array(100);
+            var ctx;
+
+            var deco_Canvas;
+            var deco_ctx;
+
+            deco_Canvas = document.getElementById("myCanvas");
+            deco_ctx = deco_Canvas.getContext("2d");
+            deco_ctx.fillStyle = '#264348';//
+            deco_ctx.fillRect(0, 395, 1080, 255);
+            //document.write(arrLen);
+            for (let i = 0; i < 21; i++) {
+                canvas[i] = document.getElementById("myCanvas");
+                ctx = canvas[i].getContext("2d");
+
+                // document.querySelector('#chat-log').value += (arr[i] + '\n');
+                //colors to represent icon
+                if ((arr[i] == 0) && (i < 15))
+                    ctx.fillStyle = '#FF0000';//Red
+                else if ((arr[i] == 1) && (i < 15))
+                    ctx.fillStyle = '#00FF00';//Green
+                else if ((i < 15))
+                    ctx.fillStyle = '#c3c3c3';//Gray
+
+                //placing the icons
+                ctx.font = "10px Arial";
+
+                //text on icons
+                switch (i) {
+                    case 0:
+                        ctx.fillRect(20, 400, 60, 40);
+                        ctx.strokeText("C_38", 25, 420, 50);
+                        break;
+                    case 1:
+                        ctx.fillRect(20, 600, 60, 40);
+                        ctx.strokeText("C_26", 25, 620, 50);
+                        break;
+                    case 2:
+                        ctx.fillRect(120, 400, 60, 40);
+                        ctx.strokeText("C_39", 125, 420, 50);
+                        break;
+                    case 3:
+                        ctx.fillRect(120, 600, 60, 40);
+                        ctx.strokeText("C_27", 125, 620, 50);
+                        break;
+                    case 4:
+                        ctx.fillRect(220, 400, 60, 40);
+                        ctx.strokeText("C_40", 225, 420, 50);
+                        break;
+                    case 5:
+                        ctx.fillRect(220, 600, 60, 40);
+                        ctx.strokeText("C_28", 225, 620, 50);
+                        break;
+                    case 6:
+                        ctx.fillRect(320, 400, 60, 40);
+                        ctx.strokeText("C_40_1F", 325, 420, 50);
+                        break;
+                    case 7:
+                        ctx.fillRect(320, 500, 60, 40);
+                        ctx.strokeText("C_40_1R", 325, 520, 50);
+                        break;
+                    case 8:
+                        ctx.fillRect(420, 400, 60, 40);
+                        ctx.strokeText("Conv_41", 425, 420, 50);
+                        break;
+                    case 9:
+                        ctx.fillRect(320, 600, 60, 40);
+                        ctx.strokeText("C_43", 325, 620, 50);
+                        break;
+                    case 10:
+                        ctx.fillRect(420, 500, 60, 40);
+                        ctx.strokeText("C_45", 425, 520, 50);
+                        break;
+                    case 11:
+                        ctx.fillRect(420, 600, 60, 40);
+                        ctx.strokeText("C_46", 425, 620, 50);
+                        break;
+                    case 12:
+                        ctx.fillRect(520, 550, 60, 40);
+                        ctx.strokeText("C_47_1", 525, 570, 50);
+                        break;
+                    case 13:
+                        ctx.fillRect(520, 600, 60, 40);
+                        ctx.strokeText("C_47_2", 525, 620, 50);
+                        break;
+                    case 14:
+                        ctx.fillRect(620, 600, 60, 40);
+                        ctx.strokeText("C_48", 625, 620, 50);
+                        break;
+                    case 15:
+                        ctx.fillStyle = '#FFFF00';//YELLOW
+                        ctx.fillRect(820, 400, 150, 40);
+                        ctx.font = "normal 900 30px Verdana";
+                        ctx.fillStyle = '#000000';//cyan
+                        ctx.fillText("Total Wagons:    " + arr[i], 825, 430, 120);
+                        break;
+                    case 16:
+                        ctx.fillStyle = '#00FFFF';//cyan
+                        ctx.fillRect(820, 450, 150, 40);
+                        ctx.font = "normal 900 30px Verdana";
+                        ctx.fillStyle = '#000000';//cyan
+                        ctx.fillText("Common Tonnage:    " + arr[i], 825, 480, 120);
+                        break;
+                    case 17:
+                        ctx.fillStyle = '#FFFF00';//YELLOW
+                        ctx.fillRect(820, 500, 150, 40);
+                        ctx.font = "normal 900 30px Verdana";
+                        ctx.fillStyle = '#000000';//cyan
+                        ctx.fillText("Current Wagon No:    " + arr[i], 825, 530, 120);
+                        break;
+                    case 18:
+                        ctx.fillStyle = '#ff8c00';//Dark Orange //PALE GREEN:98FB98
+                        ctx.fillRect(820, 550, 150, 40);
+                        ctx.font = "normal 900 30px Verdana";
+                        ctx.fillStyle = '#000000';//cyan
+                        ctx.fillText("Current Wagon Tonnage:    " + arr[i], 825, 580, 120);
+                        break;
+                    case 19:
+                        ctx.fillStyle = '#FFFF00';//YELLOW
+                        ctx.fillRect(820, 600, 150, 40);
+                        ctx.font = "normal 900 30px Verdana";
+                        ctx.fillStyle = '#000000';//cyan
+                        ctx.fillText("LIMIT SET VALUE:    " + arr[i], 825, 630, 120);
+                        break;
+                    case 20:
+                        ctx.fillStyle = '#FFFF00';//YELLOW
+                        ctx.fillRect(820, 650, 150, 40);
+                        ctx.font = "normal 900 30px Verdana";
+                        ctx.fillStyle = '#000000';//cyan
+                        ctx.fillText("Limit Set Value:    " + arr[i], 825, 680, 120);
+                        break;
+                }
+            }
+        }
+
+        const elements = [
+
+            // =========================
+            // 🟢 HOPPERS
+            // =========================
+            {
+                name: "Hopper_A",
+                type: "hopper",
+                sensor_id: "1A_PV",
+                icon: "hopper.svg",
+                min: 0,
+                max: 100,        // % fill
+                height: 160,
+                width: 120
+            },
+            {
+                name: "Hopper_B",
+                type: "hopper",
+                sensor_id: "1B_PV",
+                icon: "hopper.svg",
+                min: 0,
+                max: 100,
+                height: 160,
+                width: 120
+            },
+
+            // =========================
+            // 🔵 RPM METERS
+            // =========================
+            {
+                name: "A_Line_Feed",
+                type: "rpm",
+                sensor_id: "AF_1A_SPD_CTRL",
+                icon: "rpm_meter.svg",
+                min: 0,
+                max: 1000,       // RPM range
+                height: 120,
+                width: 120
+            },
+            {
+                name: "B_Line_Feed",
+                type: "rpm",
+                sensor_id: "AF_1B_SPD_CTRL",
+                icon: "rpm_meter.svg",
+                min: 0,
+                max: 1000,
+                height: 120,
+                width: 120
+            },
+
+            // =========================
+            // 🟡 TANK LEVELS
+            // =========================
+            {
+                name: "Raw Water Tank",
+                type: "tank",
+                sensor_id: "RW_LVL",
+                icon: "tank_lvl.svg",
+                min: 0,
+                max: 100,       // liters
+                height: 180,
+                width: 100
+            },
+            {
+                name: "Drinking Water Tank",
+                type: "tank",
+                sensor_id: "DW_LVL",
+                icon: "tank_lvl.svg",
+                min: 0,
+                max: 100,
+                height: 180,
+                width: 100
+            }
+
+        ];
+
+        // ==============================
+        // 🔹 GLOBAL REGISTRY
+        // ==============================
+        const svgRegistry = {};
+        const container = document.getElementById("plantContainer");
+
+        // ==============================
+        // 🔹 LOAD SVG FILE
+        // ==============================
+        async function loadSVG(iconPath) {
+            const res = await fetch(`/static/svg/${iconPath}`);
+            return await res.text();
+        }
+
+        // ==============================
+        // 🔹 RENDER ALL ELEMENTS
+        // ==============================
+        async function renderElements() {
+
+            for (const el of elements) {
+
+                const wrapper = document.createElement("div");
+                wrapper.style.margin = "10px";
+                wrapper.style.textAlign = "center";
+
+                // 🔹 NAME LABEL
+                const label = document.createElement("div");
+                label.innerText = el.name;
+                label.style.fontSize = "12px";
+
+                // 🔹 VALUE DISPLAY (NEW)
+                const valueBox = document.createElement("div");
+                valueBox.innerText = "--";
+                valueBox.style.fontSize = "14px";
+                valueBox.style.fontWeight = "bold";
+                valueBox.style.marginTop = "4px";
+
+                valueBox.style.color = "#222";
+                valueBox.style.background = "#f5f5f5";
+                valueBox.style.borderRadius = "4px";
+                valueBox.style.padding = "2px 6px";
+                valueBox.style.display = "inline-block";
+
+                // svg box
+                const svgBox = document.createElement("div");
+                svgBox.style.width = el.width + "px";
+                svgBox.style.height = el.height + "px";
+
+                const svgText = await loadSVG(el.icon);
+                svgBox.innerHTML = svgText;
+
+                const svg = svgBox.querySelector("svg");
+
+                // 🔹 UNIQUE ID FIX
+                const uniqueId = `svg_${el.sensor_id}_${Date.now()}`;
+
+                const clip = svg.querySelector(".clipHopper");
+                const rect = svg.querySelector(".levelRect");
+                const fill = svg.querySelector(".hopperFill");
+
+                if (clip && rect && fill) {
+                    clip.setAttribute("id", `clip_${uniqueId}`);
+                    rect.setAttribute("id", `rect_${uniqueId}`);
+                    fill.setAttribute("clip-path", `url(#clip_${uniqueId})`);
+                }
+
+                // 🔥 REGISTER EVERYTHING
+                svgRegistry[el.sensor_id] = {
+                    svg: svg,
+                    rect: rect,
+                    valueBox: valueBox,   // 👈 NEW
+                    config: el,
+                    lastVal: null
+                };
+
+                wrapper.appendChild(label);
+                wrapper.appendChild(svgBox);
+                wrapper.appendChild(valueBox);   // 👈 attach
+                container.appendChild(wrapper);
+            }
+        }
+
+        // ==============================
+        // 🔹 UNIVERSAL ANIMATION ROUTER
+        // ==============================
+        function animateSVG(obj, percent) {
+
+            const svg = obj.svg;
+
+            // 🔥 Detect type automatically
+            if (svg.querySelector(".levelRect")) {
+                animateHopper(obj, percent);
+            }
+            else if (svg.querySelector("#needle")) {
+                animateRPM(obj, percent);
+            }
+            else if (svg.querySelector(".tankFill")) {
+                animateTank(obj, percent);
+            }
+        }
+
+        // ==============================
+        // 🔹 HOPPER ANIMATION
+        // ==============================
+        function animateHopper(obj, percent) {
+
+            const rect = obj.rect;
+
+            if (!rect) return;
+
+            const maxHeight = 120;
+            const baseY = 140;
+
+            const height = percent * maxHeight;
+            const y = baseY - height;
+
+            rect.setAttribute("y", y);
+            rect.setAttribute("height", height);
+
+            // 🔥 color logic
+            if (percent > 0.8) rect.setAttribute("fill", "red");
+            else if (percent > 0.5) rect.setAttribute("fill", "orange");
+            else rect.setAttribute("fill", "green");
+        }
+
+        // ==============================
+        // 🔹 RPM METER
+        // ==============================
+        function animateRPM(obj, percent) {
+
+            const needle = obj.svg.querySelector("#needle");
+            if (!needle) return;
+
+            const angle = percent * 180 - 90;
+            needle.setAttribute("transform", `rotate(${angle} 50 50)`);
+        }
+
+        // ==============================
+        // 🔹 TANK LEVEL
+        // ==============================
+
+        //function animateTank(obj, percent) {
+
+        //    const fill = obj.svg.querySelector(".tankFill");
+        //    if (!fill) return;
+
+        //    const maxHeight = 140;   // same as SVG
+        //    const baseY = 160;       // bottom = 20 + 140
+
+        //    const height = percent * maxHeight;
+        //    const y = baseY - height;
+
+        //    fill.setAttribute("height", height);
+        //    fill.setAttribute("y", y);
+        //}
+        function animateTank(obj, percent, duration = 500) {
+            const fill = obj.svg.querySelector(".tankFill");
+            if (!fill || fill._animating) return;
+
+            percent = Math.max(0, Math.min(1, percent));
+
+            const maxHeight = 140;
+            const baseY = 160;
+
+            const targetHeight = percent * maxHeight;
+            const startHeight = parseFloat(fill.getAttribute("height")) || 0;
+
+            if (Math.abs(targetHeight - startHeight) < 1) return;
+
+            fill._animating = true;
+
+            const startTime = performance.now();
+
+            function step(time) {
+                const progress = Math.min((time - startTime) / duration, 1);
+
+                const height = startHeight + (targetHeight - startHeight) * progress;
+                const y = baseY - height;
+
+                fill.setAttribute("height", height);
+                fill.setAttribute("y", y);
+
+                if (progress < 1) {
+                    requestAnimationFrame(step);
+                } else {
+                    fill._animating = false;
+                }
+            }
+
+            requestAnimationFrame(step);
+        }
+
+
+        // ==============================
+        // 🔹 SIMULATION / REAL PLC INPUT
+        // ==============================
+        function simulatePLC() {
+
+            elements.forEach(el => {
+
+                const value = Math.random() * (el.max - el.min) + el.min;
+
+                const payload = {
+                    id: el.sensor_id,   // ✅ FIXED
+                    value: value,
+                    status: "normal",
+                    ts: new Date().toISOString()
+                };
+
+                updateSensor(payload);
+            });
+        }
+
+        // ==============================
+        // 🔹 INIT
+        // ==============================
+        renderElements().then(() => {
+            //connectPlcSocket();   // 👈 ONLY real-time source
+            //setInterval(simulatePLC, 2000);
+        });
+
+        // ==============================
+        // 🔹 UNIVERSAL UPDATE ENGINE
+        // ==============================
+        function updateSensor(payload) {
+
+            const { id, value } = payload;
+
+            const obj = svgRegistry[id];
+            if (!obj) return;
+
+            if (value == null || value === -1) return;
+
+            const { min, max } = obj.config;
+
+            const percent = (max - min) === 0
+                ? 0
+                : Math.max(0, Math.min(1, (value - min) / (max - min)));
+
+            //// 🔥 Skip noise
+            //if (obj.lastVal !== null && Math.abs(obj.lastVal - value) < 0.01) return;
+
+            //obj.lastVal = value;
+            //if (obj.lastPercent !== undefined && Math.abs(obj.lastPercent - percent) < 0.01) return;
+
+            //obj.lastPercent = percent;
+
+            const valueDiff = obj.lastVal !== null ? Math.abs(obj.lastVal - value) : 1;
+            const percentDiff = obj.lastPercent !== undefined ? Math.abs(obj.lastPercent - percent) : 1;
+
+            if (valueDiff < 0.01 && percentDiff < 0.002) return;
+
+            obj.lastVal = value;
+            obj.lastPercent = percent;
+
+            // =========================
+            // 🔹 UPDATE TEXT DISPLAY
+            // =========================
+            obj.valueBox.innerText = value.toFixed(2);
+
+            if (percent > 0.8) obj.valueBox.style.color = "red";
+            else if (percent < 0.2) obj.valueBox.style.color = "orange";
+            else obj.valueBox.style.color = "green";
+
+            // optional unit handling
+            if (obj.config.type === "rpm") {
+                obj.valueBox.innerText += " RPM";
+            } else if (obj.config.type === "tank") {
+                obj.valueBox.innerText += " L";
+            } else if (obj.config.type === "hopper") {
+                obj.valueBox.innerText += " %";
+            }
+
+            // =========================
+            // 🔹 ANIMATE SVG
+            // =========================
+            animateSVG(obj, percent);
+        }
+
+    </script>
+
+</body>
+</html>

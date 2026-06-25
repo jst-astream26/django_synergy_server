@@ -1,0 +1,368 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>IoT Sensor Dashboard Templates</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 40px;
+            font-family: Arial, sans-serif;
+            background: #111;
+            color: #fff;
+            transition: 0.3s ease;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .theme-controls {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .theme-preview {
+            width: 100%;
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 40px;
+            border-radius: 16px;
+            color: white;
+            text-align: center;
+            transition: 0.5s ease;
+            box-shadow: 0 0 20px #0008;
+        }
+
+        .template-list {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .template-btn {
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: none;
+            color: #fff;
+            font-weight: bold;
+            transition: 0.3s;
+            background: #333;
+        }
+
+            .template-btn:hover {
+                background: #555;
+            }
+
+        /* IoT UI styles ------------------------------------------------ */
+        .iot1 {
+            background: linear-gradient(135deg,#009ffd,#2a2a72);
+        }
+
+        .iot2 {
+            background: linear-gradient(135deg,#004e92,#000428);
+        }
+
+        .iot3 {
+            background: linear-gradient(135deg,#12c2e9,#c471ed,#f64f59);
+        }
+
+        .iot4 {
+            background: linear-gradient(135deg,#373b44,#4286f4);
+        }
+
+        .iot5 {
+            background: linear-gradient(135deg,#00bf8f,#001510);
+        }
+
+        .iot6 {
+            background: linear-gradient(135deg,#3c1053,#ad5389);
+        }
+
+        .iot7 {
+            background: linear-gradient(135deg,#283c86,#45a247);
+        }
+
+        .iot8 {
+            background: linear-gradient(135deg,#544a7d,#ffd452);
+            color: #000;
+        }
+
+        .iot9 {
+            background: linear-gradient(135deg,#232526,#414345);
+        }
+
+        .iot10 {
+            background: linear-gradient(135deg,#403b4a,#e7e9bb);
+            color: #000;
+        }
+
+        /* card-like IoT box */
+        .sensor-box {
+            margin: 20px auto;
+            padding: 20px;
+            background: rgba(255,255,255,0.12);
+            border-radius: 12px;
+            backdrop-filter: blur(8px);
+            max-width: 500px;
+        }
+
+        :root {
+            /* customize colors & scale here */
+            --bg-dark: #03192b; /* page background */
+            --bg-mid: #052a42; /* subtle gradient */
+            --trace: #0377d6; /* main trace color */
+            --trace-2: #0aa3ff; /* lighter trace (glow) */
+            --node: #36f0ff; /* node glow color */
+            --accent: rgba(10,163,255,0.06); /* faint accent */
+            --scale: 1; /* global scale for pattern (1 = default) */
+            --glow-speed: 3s; /* animation speed */
+        }
+
+        /* Root container: full-screen background */
+        .pcb-bg {
+            position: relative;
+            min-height: 100vh;
+            background: radial-gradient(circle at 20% 10%, rgba(6,40,70,0.25), transparent 12%), linear-gradient(180deg, var(--bg-dark), var(--bg-mid));
+            overflow: hidden;
+            transform: translateZ(0);
+        }
+
+        /* overlay to host layered CSS patterns */
+        .pcb-overlay {
+            position: absolute;
+            inset: 0;
+            pointer-events: none; /* allows clicks through if desired */
+        }
+
+            /* layer: faint grid / blueprint */
+            .pcb-overlay::before {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background-image:
+                /* fine circuitry lines (diagonal faint grid) */
+                repeating-linear-gradient(45deg, rgba(255,255,255,0.02) 0 1px, transparent 1px 40px), repeating-linear-gradient(-45deg, rgba(255,255,255,0.01) 0 1px, transparent 1px 60px);
+                mix-blend-mode: overlay;
+                opacity: 0.6;
+                transform: scale(var(--scale));
+                filter: blur(.2px);
+            }
+
+            /* layer: long traces using repeating-linear-gradients and rotated blocks */
+            .pcb-overlay .traces {
+                position: absolute;
+                inset: 0;
+                background-image: linear-gradient(90deg, rgba(0,0,0,0) 0 15%, rgba(255,255,255,0.02) 15% 16%, rgba(0,0,0,0) 16% 100%), repeating-linear-gradient(90deg, transparent 0 40px, linear-gradient(90deg, rgba(0,0,0,0), rgba(0,0,0,0)) 40px 41px);
+                opacity: 0.12;
+                transform: scale(var(--scale));
+                pointer-events: none;
+            }
+
+            /* main PCB trace layer (horizontal + vertical tracks, thicker) */
+            .pcb-overlay .tracks {
+                position: absolute;
+                inset: 0;
+                background-image:
+                /* horizontal thicker tracks */
+                repeating-linear-gradient(0deg, transparent 0 48px, linear-gradient(0deg, rgba(3,119,214,0.18), rgba(3,119,214,0.18)) 48px 54px),
+                /* vertical thinner tracks */
+                repeating-linear-gradient(90deg, transparent 0 120px, linear-gradient(90deg, rgba(10,163,255,0.08), rgba(10,163,255,0.08)) 120px 124px);
+                mix-blend-mode: screen;
+                opacity: 0.9;
+                transform: scale(var(--scale));
+                filter: saturate(1.2) blur(.15px);
+            }
+
+            /* accent block shapes to mimic chips and connectors (pseudo elements) */
+            .pcb-overlay .chips {
+                position: absolute;
+                inset: 0;
+                pointer-events: none;
+            }
+
+                .pcb-overlay .chips::before,
+                .pcb-overlay .chips::after {
+                    content: "";
+                    position: absolute;
+                    width: 260px;
+                    height: 160px;
+                    left: 12%;
+                    top: 22%;
+                    background: linear-gradient(180deg, rgba(0,0,0,0.15), rgba(3,119,214,0.06));
+                    border-radius: 8px;
+                    box-shadow: 0 0 40px rgba(3,119,214,0.06) inset;
+                    transform: rotate(-4deg) scale(.98);
+                    opacity: .9;
+                }
+
+                .pcb-overlay .chips::after {
+                    left: auto;
+                    right: 6%;
+                    top: 38%;
+                    transform: rotate(6deg) scale(.9);
+                    width: 320px;
+                    height: 200px;
+                }
+
+        /* glowing nodes (random-ish positions) */
+        .pcb-nodes {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        .pcb-node {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #ffffff, var(--node));
+            box-shadow: 0 0 10px rgba(54,240,255,0.25), 0 0 26px rgba(10,163,255,0.18), 0 0 60px rgba(10,163,255,0.12);
+            opacity: 0.95;
+            transform: translateZ(0);
+            animation: pcb-node-pulse var(--glow-speed) ease-in-out infinite;
+        }
+
+        /* pulse animation for nodes */
+        @keyframes pcb-node-pulse {
+            0% {
+                transform: scale(0.85);
+                filter: drop-shadow(0 0 8px rgba(10,163,255,0.12));
+            }
+
+            50% {
+                transform: scale(1.15);
+                filter: drop-shadow(0 0 20px rgba(10,163,255,0.28));
+            }
+
+            100% {
+                transform: scale(0.85);
+                filter: drop-shadow(0 0 8px rgba(10,163,255,0.12));
+            }
+        }
+
+        /* subtle moving glow sweep */
+        .pcb-overlay .glow-sweep {
+            position: absolute;
+            left: -40%;
+            top: -10%;
+            width: 60%;
+            height: 120%;
+            background: linear-gradient(90deg, rgba(10,163,255,0.02), rgba(10,163,255,0.06), rgba(10,163,255,0.02));
+            transform: rotate(-12deg);
+            animation: sweep 12s linear infinite;
+            mix-blend-mode: overlay;
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        @keyframes sweep {
+            0% {
+                left: -60%
+            }
+
+            100% {
+                left: 120%
+            }
+        }
+
+        /* central content styling (z-index above background) */
+        .content {
+            position: relative;
+            z-index: 10;
+            pointer-events: auto;
+            padding: 40px;
+            color: #e6f7ff;
+            max-width: 1100px;
+            margin: 40px auto;
+            backdrop-filter: blur(6px) saturate(1.05);
+        }
+
+        /* small responsive tweak */
+        @media (max-width: 800px) {
+            :root {
+                --scale: 0.75;
+            }
+
+            .pcb-node {
+                width: 10px;
+                height: 10px;
+            }
+        }
+
+        /* helper: place some sample nodes via inline HTML or JS */
+
+    </style>
+</head>
+<body>
+    <!-- put this inside your template where you want the background -->
+    <div class="pcb-bg">
+        <div class="pcb-overlay">
+            <main class="content">
+                <h1>My IoT Dashboard</h1>
+                <p>Place your UI here — the PCB background sits behind everything.</p>
+                <h1>IoT Sensor UI Template Gallery</h1>
+
+                <div class="theme-controls">
+                    <p>Select a template style:</p>
+                    <div class="template-list">
+                        <button class="template-btn" onclick="setTheme(1)">📡 Futuristic Blue</button>
+                        <button class="template-btn" onclick="setTheme(2)">🌑 Deep Space Dark</button>
+                        <button class="template-btn" onclick="setTheme(3)">🌈 Neo Gradient</button>
+                        <button class="template-btn" onclick="setTheme(4)">📊 Industrial Panel</button>
+                        <button class="template-btn" onclick="setTheme(5)">🌿 Eco Sensor Theme</button>
+                        <button class="template-btn" onclick="setTheme(6)">💜 Neon Purple</button>
+                        <button class="template-btn" onclick="setTheme(7)">🌲 Green Tech</button>
+                        <button class="template-btn" onclick="setTheme(8)">🟡 Warm Gold</button>
+                        <button class="template-btn" onclick="setTheme(9)">🧱 Graphite Steel</button>
+                        <button class="template-btn" onclick="setTheme(10)">🌤 Soft Industrial</button>
+                    </div>
+                </div>
+
+                <div id="preview" class="theme-preview iot1">
+                    <h2 id="themeName">📡 Futuristic Blue</h2>
+
+                    <div class="sensor-box">
+                        <h3>Sensor Reading</h3>
+                        <p><strong>Temperature:</strong> 28.4°C</p>
+                        <p><strong>Humidity:</strong> 62%</p>
+                        <p><strong>Vibration:</strong> 0.14g</p>
+                        <p><strong>Status:</strong> ONLINE</p>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+function setTheme(id) {
+            let preview = document.getElementById("preview");
+            let name = document.getElementById("themeName");
+
+            preview.className = "theme-preview iot" + id;
+
+            let titles = {
+                1: "📡 Futuristic Blue Dashboard",
+                2: "🌑 Deep Space Industry UI",
+                3: "🌈 Neo-Gradient Sensor Theme",
+                4: "📊 Industrial PLC Panel",
+                5: "🌿 Eco Sensor Green Theme",
+                6: "💜 Neon Purple IoT UI",
+                7: "🌲 GreenTech Monitoring",
+                8: "🟡 Warm Golden Dashboard",
+                9: "🧱 Graphite Steel Panel",
+                10: "🌤 Soft Industrial Theme"
+            };
+
+            name.innerHTML = titles[id];
+}
+    </script>
+
+</body>
+</html>

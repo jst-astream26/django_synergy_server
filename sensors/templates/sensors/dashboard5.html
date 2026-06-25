@@ -1,0 +1,41 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sensor Dashboard</title>
+    <script src="{% static 'sensors/js/chart.umd.min.js' %}"></script>
+    <script src="{% static 'sensors/js/dashboard.js' %}"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+
+        .sensor-panel {
+            border: 1px solid #ccc;
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        canvas {
+            max-width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <h2>⚡ Sensor Monitoring Dashboard</h2>
+
+    <!-- Dropdown for number of sensors -->
+    <label for="viewMode">Select view:</label>
+    <select id="viewMode">
+        <option value="1">1 sensor</option>
+        <option value="2">2 sensors</option>
+        <option value="3">3 sensors</option>
+        <option value="4">4 sensors</option>
+        <option value="scroll">Multiple sensors (scroll)</option>
+    </select>
+
+    <div id="sensorContainer"></div>
+</body>
+</html>

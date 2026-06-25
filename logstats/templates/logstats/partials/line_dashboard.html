@@ -1,0 +1,95 @@
+﻿<div class="line-column line-{{ line|lower }}">
+
+    <!-- LINE HEADER -->
+    <section class="line-kpi-section line-{{ line|lower }}-card">
+        <h4 class="section-title">Line {{ line }}</h4>
+
+        <div class="kpi-grid small">
+
+            <div class="util-card readonly">
+                <h5>Run Time</h5>
+                <div class="kpi-value">{{ run_time }} min</div>
+
+                <!--<div class="kpi-value">
+                    {% if line == "A" %}
+                    {{ shift.total_run_time_min_A }} min
+                    {% else %}
+                    {{ shift.total_run_time_min_B }} min
+                    {% endif %}
+                </div>-->
+            </div>
+
+            <div class="util-card readonly">
+                <h5>Down Time</h5>
+                <div class="kpi-value">{{ down_time }} min</div>
+                <!--<div class="kpi-value">
+                    {% if line == "A" %}
+                    {{ shift.total_down_time_min_A }} min
+                    {% else %}
+                    {{ shift.total_down_time_min_B }} min
+                    {% endif %}
+                </div>-->
+            </div>
+
+            <div class="util-card readonly highlight">
+                <h5>Availability</h5>
+                <div class="kpi-value">{{ availability|floatformat:1 }}%</div>
+
+                <!--<div class="kpi-value">
+                    {% if line == "A" %}
+                    {{ shift.availability_percent_A|floatformat:1 }}%
+                    {% else %}
+                    {{ shift.availability_percent_B|floatformat:1 }}%
+                    {% endif %}
+                </div>-->
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- LIVE LOG CARDS -->
+    <section class="plant-log-cards"
+             hx-get="{% url 'logstats:operator_shift_logs_partial' shift.id %}"
+             hx-vals='{"line":"{{ line }}"}'
+             hx-trigger="load, every 5s"
+             hx-target="this"
+             hx-swap="innerHTML">
+
+        <p class="muted">Loading logs…</p>
+    </section>
+
+
+    <!-- GANTT SECTION -->
+    <section class="shift-gantt-section">
+        <h4 class="section-title">Line {{ line }} Timeline</h4>
+
+        <div class="gantt-summary">
+            <div>Total: {{ gantt_data.total_minutes }} min</div>
+            <div>Downtime: {{ gantt_data.downtime_minutes }} min</div>
+            <div class="availability">
+                Availability: {{ gantt_data.availability_percent|floatformat:1 }}%
+            </div>
+        </div>
+
+        <div class="gantt-wrapper">
+            {% for seg in gantt_data.segments %}
+            <div class="gantt-bar {{ seg.type }}"
+                 style="width: {{ seg.width_percent }}%">
+
+                {% if seg.type == "downtime" %}
+                <span class="bar-label">
+                    {{ seg.department }} ({{ seg.duration }}m)
+                </span>
+                {% endif %}
+
+            </div>
+            {% empty %}
+            <div class="muted" style="padding:10px;">
+                No downtime recorded
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+</div>

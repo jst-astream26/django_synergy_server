@@ -1,0 +1,56 @@
+<svg viewBox="0 0 120 180" class="hopper-svg">
+
+	<!-- Outline -->
+	<polygon points="20,20 100,20 90,140 30,140"
+             fill="none" stroke="black" stroke-width="2"/>
+
+	<!-- Clip -->
+	<defs>
+		<clipPath id="clip">
+			<rect class="levelRect" x="0" y="140" width="120" height="0"/>
+		</clipPath>
+	</defs>
+
+	<!-- Fill -->
+	<polygon class="hopperFill"
+             points="20,20 100,20 90,140 30,140"
+             fill="green"
+             clip-path="url(#clip)"/>
+
+</svg>
+
+
+
+<!--<svg viewBox="0 0 120 180">
+
+    <polygon points="20,20 100,20 90,140 30,140"
+             fill="none" stroke="black" stroke-width="2" />
+
+    <defs>
+        <clipPath id="clip">
+            <rect id="levelRect" x="0" y="140" width="120" height="0" />
+        </clipPath>
+    </defs>
+
+    <polygon points="20,20 100,20 90,140 30,140"
+             fill="green"
+             clip-path="url(#clip)" />
+
+    <script><![CDATA[
+        function update(min, max, value) {
+            const rect = document.getElementById("levelRect");
+
+            const percent = Math.max(0, Math.min(1, (value - min) / (max - min)));
+
+            const maxHeight = 120;
+            const baseY = 140;
+
+            const height = percent * maxHeight;
+            const y = baseY - height;
+
+            rect.setAttribute("y", y);
+            rect.setAttribute("height", height);
+        }
+    ]]></script>
+
+</svg>-->

@@ -1,0 +1,251 @@
+﻿{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>KM Monitoring Systems</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        :root {
+            --main-color: #ffffff;
+            --overlay-bg: rgba(0, 0, 0, 0.6);
+            --button-bg: rgba(255, 255, 255, 0.15);
+            --hover-bg: rgba(255, 255, 255, 0.3);
+            --max-width: 1200px;
+        }
+
+        /* --- Base Styles --- */
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            color: var(--main-color);
+            background: url("{% static 'images/background.jpg' %}") no-repeat center center fixed;
+            background-size: cover;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* --- Container Layout --- */
+        .container {
+            width: 90%;
+            max-width: var(--max-width);
+            margin: 0 auto;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* --- Header --- */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            background: var(--overlay-bg);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+            header h1 {
+                font-size: 1.8rem;
+                margin: 0;
+                letter-spacing: 1.5px;
+                text-align: center;
+            }
+
+        .header-buttons {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .menu, .login {
+            background: var(--button-bg);
+            border: 1px solid white;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 1rem;
+        }
+
+            .menu:hover, .login:hover {
+                background: var(--hover-bg);
+            }
+
+        /* --- Dropdown Menu --- */
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            background: var(--overlay-bg);
+            border-radius: 8px;
+            min-width: 150px;
+            margin-top: 8px;
+            overflow: hidden;
+            z-index: 10;
+        }
+
+            .dropdown-content a {
+                color: white;
+                padding: 10px 15px;
+                display: block;
+                text-decoration: none;
+                font-size: 0.95rem;
+            }
+
+                .dropdown-content a:hover {
+                    background: var(--hover-bg);
+                }
+
+        .menu-container {
+            position: relative;
+        }
+
+            .menu-container:hover .dropdown-content {
+                display: block;
+            }
+
+        /* --- Main Content --- */
+        .content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            text-align: center;
+            padding: 40px 0;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 25px;
+            width: 100%;
+            max-width: 900px;
+        }
+
+        .page-btn {
+            position: relative;
+            height: 180px;
+            border: 2px solid white;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+            .page-btn:hover {
+                transform: scale(1.03);
+            }
+
+            .page-btn iframe,
+            .page-btn img {
+                width: 100%;
+                height: 100%;
+                border: none;
+                opacity: 0.85;
+            }
+
+            .page-btn span {
+                position: absolute;
+                bottom: 10px;
+                left: 0;
+                width: 100%;
+                text-align: center;
+                font-weight: bold;
+                font-size: 1rem;
+                text-shadow: 1px 1px 3px black;
+            }
+
+        /* --- Footer (Optional) --- */
+        footer {
+            text-align: center;
+            padding: 15px;
+            background: var(--overlay-bg);
+            font-size: 0.9rem;
+        }
+
+        /* --- Responsive --- */
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+
+                header h1 {
+                    font-size: 1.4rem;
+                }
+
+            .buttons {
+                grid-template-columns: 1fr;
+            }
+
+            .page-btn {
+                height: 160px;
+            }
+
+            .menu, .login {
+                padding: 6px 12px;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            header h1 {
+                font-size: 1.2rem;
+            }
+
+            .page-btn {
+                height: 140px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌐 KM Monitoring Systems</h1>
+            <div class="header-buttons">
+                <div class="menu-container">
+                    <button class="menu">Menu ▾</button>
+                    <div class="dropdown-content">
+                        <a href="{% url 'sensor_detail' 'MOTOR1' %}">Motor 1</a>
+                        <a href="{% url 'sensor_detail' 'MOTOR2' %}">Motor 2</a>
+                        <a href="{% url 'sensor_detail' 'MOTOR3' %}">Motor 3</a>
+                    </div>
+                </div>
+                <button class="login" onclick="window.location.href='/accounts/login/'">Login</button>
+            </div>
+        </header>
+
+        <main class="content">
+            <div class="buttons">
+                <div class="page-btn" onclick="window.location.href='/accounts/sensor/MOTOR1/'">
+                    <iframe src="/accounts/sensor/MOTOR1/" title="Motor 1 preview"></iframe>
+                    <span>Motor 1</span>
+                </div>
+
+                <div class="page-btn" onclick="window.location.href='/accounts/sensor/MOTOR2/'">
+                    <iframe src="/accounts/sensor/MOTOR2/" title="Motor 2 preview"></iframe>
+                    <span>Motor 2</span>
+                </div>
+
+                <div class="page-btn" onclick="window.location.href='/accounts/sensor/MOTOR3/'">
+                    <iframe src="/accounts/sensor/MOTOR3/" title="Motor 3 preview"></iframe>
+                    <span>Motor 3</span>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            &copy; {{ now|date:"Y" }} KM Monitoring Systems. All rights reserved.
+        </footer>
+    </div>
+</body>
+</html>

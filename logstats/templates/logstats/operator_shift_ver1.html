@@ -1,0 +1,256 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Operator Shift Log</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg: #f8fafc;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* ---------- HEADER ---------- */
+        .header {
+            background: linear-gradient(135deg,#1e3a8a,#2563eb);
+            color: white;
+            padding: 18px;
+            border-radius: 12px;
+        }
+
+            .header h2 {
+                margin: 0;
+                font-weight: 700;
+            }
+
+        .meta {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        /* ---------- TABS ---------- */
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .tab {
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: white;
+            border: 2px solid #e5e7eb;
+            cursor: pointer;
+            min-width: 160px;
+        }
+
+            .tab.active-log {
+                border: 2px dashed var(--warning);
+                animation: blink 1.2s infinite;
+            }
+
+            .tab.pending {
+                border: 2px solid var(--warning);
+            }
+
+        @keyframes blink {
+            0% {
+                box-shadow: 0 0 0 0 rgba(245,158,11,0.5);
+            }
+
+            50% {
+                box-shadow: 0 0 0 6px rgba(245,158,11,0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(245,158,11,0);
+            }
+        }
+
+        .tab h4 {
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .tab small {
+            color: #6b7280;
+        }
+
+        /* ---------- LOG DETAILS ---------- */
+        .log-panel {
+            margin-top: 20px;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+        }
+
+        /* ---------- UTILITIES ---------- */
+        .utilities {
+            display: grid;
+            grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+            gap: 14px;
+            margin-top: 20px;
+        }
+
+        .util-card {
+            background: linear-gradient(135deg,#ecfeff,#f0f9ff);
+            border-radius: 14px;
+            padding: 16px;
+            border: 1px solid #bae6fd;
+        }
+
+            .util-card h5 {
+                margin: 0 0 8px 0;
+                font-size: 13px;
+                color: #0369a1;
+            }
+
+            .util-card input, .util-card select {
+                width: 100%;
+                padding: 8px;
+                border-radius: 8px;
+                border: 1px solid #cbd5f5;
+            }
+
+        /* ---------- FOOTER ---------- */
+        .footer {
+            margin-top: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .signature {
+            border: 2px dashed #94a3b8;
+            width: 220px;
+            height: 80px;
+            border-radius: 10px;
+            text-align: center;
+            line-height: 80px;
+            color: #64748b;
+        }
+
+        button {
+            background: var(--primary);
+            color: white;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <h2>Shift {{ shift.shift }} | {{ shift.date }}</h2>
+        <div class="meta">
+            Operators: {{ shift.operator_1 }} {% if shift.operator_2 %}, {{ shift.operator_2 }}{% endif %}
+            &nbsp; | &nbsp; Time: {{ now|date:"H:i" }}
+        </div>
+    </div>
+
+    <!-- ----------- UTILITIES ----------- -->
+    <h3 style="margin-top:25px;">Plant Utilities</h3>
+
+    <div class="utilities">
+        <div class="util-card">
+            <h5>Raw Water Level</h5>
+            <input type="number" placeholder="meters">
+        </div>
+
+        <div class="util-card">
+            <h5>Drinking Water Level</h5>
+            <input type="number" placeholder="meters">
+        </div>
+
+        <div class="util-card">
+            <h5>Dumpers in Shift</h5>
+            <input type="number">
+        </div>
+
+        <div class="util-card">
+            <h5>Shift</h5>
+            <select>
+                <option>A</option>
+                <option>B</option>
+                <option>C</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- ----------- LOG TABS ----------- -->
+    <div class="tabs">
+        {% for log in plant_logs %}
+        <div class="tab
+        {% if not log.cause %} active-log
+        {% elif log.end_time is None %} pending
+        {% endif %}
+        ">
+            <h4>• {{ forloop.counter }} {{ log.drive.drive_name }}</h4>
+            <small>
+                {{ log.start_time|date:"H:i" }} →
+                {% if log.end_time %}{{ log.end_time|date:"H:i" }}{% else %}Running{% endif %}
+            </small>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- ----------- LOG DETAILS ----------- -->
+    <div class="log-panel">
+        <h3>Log Details</h3>
+
+        <table width="100%">
+            <tr>
+                <th>Department</th>
+                <th>Cause</th>
+                <th>Duration</th>
+            </tr>
+
+            {% for log in plant_logs %}
+            <tr>
+                <td>{{ log.department_activity }}</td>
+                <td>
+                    {% if not readonly %}
+                    <form method="post">
+                        {% csrf_token %}
+                        <select name="cause">
+                            <option value="">-- Select Reason --</option>
+                            {% for c in log.drive.causechoice_set.all %}
+                            <option value="{{ c.id }}" {% if log.cause == c %}selected{% endif %}>{{ c.name }}</option>
+                            {% endfor %}
+                        </select>
+                        <button>Save</button>
+                    </form>
+                    {% else %}
+                    {{ log.cause }}
+                    {% endif %}
+                </td>
+                <td>{{ log.duration_minutes }} min</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <!-- ----------- FOOTER ----------- -->
+    <div class="footer">
+        <div class="signature">Supervisor Signature</div>
+        <button onclick="window.print()">🖨 Print</button>
+    </div>
+
+</body>
+</html>

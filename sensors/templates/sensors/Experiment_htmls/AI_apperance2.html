@@ -1,0 +1,193 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Fusion Dashboard</title>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: 'Inter', system-ui, sans-serif;
+            background: radial-gradient(circle at 20% 20%, #1e3c72, transparent 40%), radial-gradient(circle at 80% 30%, #6a11cb, transparent 40%), radial-gradient(circle at 50% 80%, #00c6ff, transparent 45%), #05070f;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #e6e9ef;
+        }
+
+        /* ===== Main AI Glass Shell ===== */
+        .ai-shell {
+            width: 92%;
+            max-width: 1200px;
+            padding: 28px 32px 34px;
+            border-radius: 22px;
+            background: linear-gradient( 180deg, rgba(255,255,255,0.18), rgba(255,255,255,0.04) );
+            backdrop-filter: blur(22px) saturate(160%);
+            -webkit-backdrop-filter: blur(22px) saturate(160%);
+            border: 1px solid rgba(255,255,255,0.25);
+            box-shadow: 0 30px 80px rgba(0,0,0,0.6);
+        }
+
+        /* ===== Header ===== */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+        }
+
+            .header h1 {
+                font-size: 1.45rem;
+                font-weight: 600;
+                letter-spacing: 0.4px;
+            }
+
+            .header span {
+                font-size: 0.85rem;
+                opacity: 0.7;
+            }
+
+        /* ===== Dashboard Grid ===== */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 22px;
+        }
+
+        /* ===== AI Card ===== */
+        .ai-card {
+            position: relative;
+            padding: 20px;
+            border-radius: 18px;
+            background: linear-gradient( 135deg, rgba(255,255,255,0.16), rgba(255,255,255,0.03) );
+            border: 1px solid rgba(255,255,255,0.25);
+            backdrop-filter: blur(16px);
+            box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+            .ai-card:hover {
+                transform: translateY(-6px);
+                box-shadow: 0 26px 60px rgba(0,0,0,0.65);
+            }
+
+        /* ===== Status Button ===== */
+        .status-btn {
+            width: 100%;
+            padding: 14px 12px;
+            border-radius: 12px;
+            background: rgba(0,0,0,0.25);
+            border: 2px solid #000;
+            color: #fff;
+            font-size: 0.95rem;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        /* ===== States ===== */
+        .state-null {
+            border-color: #000;
+            box-shadow: inset 0 0 0 rgba(0,0,0,0);
+        }
+
+        .state-0 {
+            border-color: #ff3b3b;
+            box-shadow: 0 0 12px rgba(255,59,59,0.55);
+        }
+
+        .state-1 {
+            border-color: #2dff88;
+            box-shadow: 0 0 14px rgba(45,255,136,0.6);
+        }
+
+        /* ===== Card Label ===== */
+        .label {
+            position: absolute;
+            top: 14px;
+            left: 18px;
+            font-size: 0.7rem;
+            letter-spacing: 1px;
+            opacity: 0.6;
+        }
+
+        /* ===== Footer ===== */
+        .footer {
+            margin-top: 26px;
+            text-align: center;
+            font-size: 0.75rem;
+            opacity: 0.6;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ai-shell">
+
+        <div class="header">
+            <h1>AI Fusion Dashboard</h1>
+            <span>Realtime State Intelligence</span>
+        </div>
+
+        <div class="dashboard">
+            <div class="ai-card">
+                <div class="label">NODE A</div>
+                <button class="status-btn state-null" data-state="null">PROCESSOR</button>
+            </div>
+
+            <div class="ai-card">
+                <div class="label">NODE B</div>
+                <button class="status-btn state-null" data-state="null">ANALYTICS</button>
+            </div>
+
+            <div class="ai-card">
+                <div class="label">NODE C</div>
+                <button class="status-btn state-null" data-state="null">INFERENCE</button>
+            </div>
+
+            <div class="ai-card">
+                <div class="label">NODE D</div>
+                <button class="status-btn state-null" data-state="null">DATA FLOW</button>
+            </div>
+        </div>
+
+        <div class="footer">
+            AI-Driven Glass Interface · Status cycles: NULL → 0 → 1
+        </div>
+
+    </div>
+
+    <script>
+    const buttons = document.querySelectorAll('.status-btn');
+
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        let state = btn.dataset.state;
+        btn.classList.remove('state-null', 'state-0', 'state-1');
+
+        if (state === 'null') {
+          btn.dataset.state = '0';
+          btn.classList.add('state-0');
+        } else if (state === '0') {
+          btn.dataset.state = '1';
+          btn.classList.add('state-1');
+        } else {
+          btn.dataset.state = 'null';
+          btn.classList.add('state-null');
+        }
+      });
+    });
+    </script>
+
+</body>
+</html>

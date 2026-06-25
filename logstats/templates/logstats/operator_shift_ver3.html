@@ -1,0 +1,723 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Operator Shift Log</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!--<meta name="csrf-token" content="{{ csrf_token }}">-->
+    <!--<script>
+        $.ajaxSetup({
+            headers: {
+                "X-CSRFToken": document
+                    .querySelector('meta[name="csrf-token"]')
+                    .getAttribute('content')
+            }
+        });
+    </script>-->
+
+    <!--<style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f8fafc;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg,#1e3a8a,#2563eb);
+            color: white;
+            padding: 18px;
+            border-radius: 12px;
+        }
+
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .tab {
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: white;
+            border: 2px solid #e5e7eb;
+            cursor: pointer;
+            min-width: 160px;
+        }
+
+            .tab.active-log {
+                border: 2px dashed #f59e0b;
+                animation: blink 1.2s infinite;
+            }
+
+        @keyframes blink {
+            0% {
+                box-shadow: 0 0 0 0 rgba(245,158,11,0.5);
+            }
+
+            50% {
+                box-shadow: 0 0 0 6px rgba(245,158,11,0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(245,158,11,0);
+            }
+        }
+
+        .log-panel {
+            margin-top: 20px;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+        }
+
+        .utilities {
+            display: grid;
+            grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+            gap: 14px;
+            margin-top: 20px;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .span-2 {
+            grid-column: span 2;
+        }
+
+        .util-card {
+            padding: 12px;
+            border-radius: 8px;
+            background: #fff;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+        }
+
+        .util-card h5 {
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+        }
+
+        .util-card input, .util-card select {
+            width: 100%;
+            padding: 6px;
+            border-radius: 6px;
+            border: 1px solid #cbd5f5;
+        }
+
+        .system-kpis .util-card {
+            background: #f8f9fa;
+        }
+
+        .footer {
+            margin-top: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .signature {
+            border: 2px dashed #94a3b8;
+            width: 220px;
+            height: 80px;
+            border-radius: 10px;
+            text-align: center;
+            line-height: 80px;
+            color: #64748b;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            padding: 6px 10px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .cause-form input[type=text] {
+            width: 90%;
+            margin-right: 4px;
+        }
+
+        .delete-cause {
+            margin-left: 6px;
+            background: #ef4444;
+        }
+    </style>-->
+    <style>
+        /* ===============================
+           BASE LAYOUT (UNCHANGED)
+        =============================== */
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f8fafc;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg,#1e3a8a,#2563eb);
+            color: white;
+            padding: 18px;
+            border-radius: 12px;
+        }
+
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .tab {
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: white;
+            border: 2px solid #e5e7eb;
+            cursor: pointer;
+            min-width: 160px;
+        }
+
+            .tab.active-log {
+                border: 2px dashed #f59e0b;
+                animation: blink 1.2s infinite;
+            }
+
+        @keyframes blink {
+            0% {
+                box-shadow: 0 0 0 0 rgba(245,158,11,0.5);
+            }
+
+            50% {
+                box-shadow: 0 0 0 6px rgba(245,158,11,0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(245,158,11,0);
+            }
+        }
+
+        .log-panel {
+            margin-top: 20px;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+        }
+
+        /* ===============================
+           GRID SYSTEM (UNCHANGED)
+        =============================== */
+
+        .utilities {
+            display: grid;
+            grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+            gap: 8px;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .span-2 {
+            grid-column: span 2;
+        }
+
+        /* ===============================
+           KPI / UTIL CARDS (NEW)
+        =============================== */
+
+        .util-card {
+            background: #ffffff;
+            border: 1px solid #e2e6ea;
+            border-radius: 6px;
+            padding: 6px 8px;
+            min-height: 56px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+            .util-card h5 {
+                font-size: 11px;
+                font-weight: 600;
+                color: #555;
+                margin: 0 0 3px 0;
+                text-transform: uppercase;
+                letter-spacing: 0.3px;
+            }
+
+            .util-card input,
+            .util-card select {
+                height: 28px;
+                padding: 4px 8px;
+                font-size: 13px;
+                border-radius: 4px;
+                border: 1px solid #ccd3da;
+            }
+
+                .util-card input[readonly] {
+                    background: #f7f9fb;
+                    color: #444;
+                    border-color: #dde3ea;
+                }
+
+        /* ===============================
+           INLINE UNITS
+        =============================== */
+
+        .input-unit {
+            position: relative;
+        }
+
+            .input-unit input {
+                padding-right: 30px;
+            }
+
+            .input-unit::after {
+                content: attr(data-unit);
+                position: absolute;
+                right: 8px;
+                top: 50%;
+                transform: translateY(-50%);
+                font-size: 11px;
+                color: #777;
+                pointer-events: none;
+            }
+
+        /* ===============================
+           BUTTONS / FOOTER
+        =============================== */
+
+        button {
+            background: #2563eb;
+            color: white;
+            height: 30px;
+            padding: 0 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .footer {
+            margin-top: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .signature {
+            border: 2px dashed #94a3b8;
+            width: 220px;
+            height: 80px;
+            border-radius: 10px;
+            text-align: center;
+            line-height: 80px;
+            color: #64748b;
+        }
+
+        .locked-banner {
+            font-size: 11px;
+            font-weight: 600;
+            color: #b71c1c;
+            text-align: center;
+        }
+        .active-log {
+            background: #ffe6e6;
+            border-left: 4px solid red;
+        }
+
+        .log-entry textarea {
+            width: 100%;
+            resize: vertical;
+        }
+
+        .tabs .tab {
+            cursor: pointer;
+            padding: 6px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+    <div class="header">
+        <h2>Shift {{ shift.shift }} | {{ shift.date }}</h2>
+        <div class="meta">
+            Operators: {{ shift.operator_1 }}{% if shift.operator_2 %}, {{ shift.operator_2 }}{% endif %}
+            &nbsp; | &nbsp; Supervisor: {{ shift.supervisor }}
+            &nbsp; | &nbsp; Time: {{ now|date:"H:i" }}
+        </div>
+    </div>
+
+    <!-- ----------- SHIFT KPIs ----------- -->
+    <h3 style="margin-top:25px;">Shift KPIs</h3>
+    <form id="shift-kpi-form">
+        {% csrf_token %}
+
+        <div class="kpi-grid">
+
+            <div class="util-card">
+                <h5>Trip A Line</h5>
+                <input id="trip_a"
+                       name="trip_a_line"
+                       type="number"
+                       value="{{ shift.trip_a_line|default:0 }}"
+                       {% if shift.is_locked %}readonly{% endif %}>
+            </div>
+
+            <div class="util-card">
+                <h5>Trip B Line</h5>
+                <input id="trip_b"
+                       name="trip_b_line"
+                       type="number"
+                       value="{{ shift.trip_b_line|default:0 }}"
+                       {% if shift.is_locked %}readonly{% endif %}>
+            </div>
+
+            <div class="util-card">
+                <h5>Total Trips</h5>
+                <input id="total_trips"
+                       type="number"
+                       value="{{ shift.total_trips }}"
+                       readonly>
+            </div>
+
+            <div class="util-card">
+                <h5>Raw Water Level</h5>
+                <input name="raw_water_level"
+                       value="{{ shift.raw_water_level }}"
+                       {% if shift.is_locked %}readonly{% endif %}>
+            </div>
+
+            <div class="util-card">
+                <h5>Drinking Water Level</h5>
+                <input name="drinking_water_level"
+                       value="{{ shift.drinking_water_level }}"
+                       {% if shift.is_locked %}readonly{% endif %}>
+            </div>
+
+            <div class="util-card">
+                <h5>Dumpers Count</h5>
+                <input name="dumpers_count"
+                       value="{{ shift.dumpers_count }}"
+                       {% if shift.is_locked %}readonly{% endif %}>
+            </div>
+
+        </div>
+
+        {% if not shift.is_locked %}
+        <button type="submit">Save</button>
+        {% else %}
+        <div class="locked-banner">Shift Locked</div>
+        {% endif %}
+    </form>
+
+    <hr>
+
+    <div class="kpi-grid system-kpis">
+
+        <div class="util-card">
+            <h5>Total Run Time</h5>
+            <input value="{{ shift.total_run_time_min }} min" readonly>
+        </div>
+
+        <div class="util-card">
+            <h5>Total Down Time</h5>
+            <input value="{{ shift.total_down_time_min }} min" readonly>
+        </div>
+
+        <div class="util-card">
+            <h5>PLC Down Time</h5>
+            <input value="{{ shift.plc_down_time_min }} min" readonly>
+        </div>
+
+        <div class="util-card">
+            <h5>PLC Error Count</h5>
+            <input value="{{ shift.plc_error_count }}" readonly>
+        </div>
+
+        <div class="util-card">
+            <h5>PLC No Signal Count</h5>
+            <input value="{{ shift.plc_no_signal_count }}" readonly>
+        </div>
+
+        <div class="util-card span-2">
+            <h5>Availability</h5>
+            <input value="{{ shift.availability_percent|floatformat:1 }}%" readonly>
+        </div>
+
+    </div>
+
+    <div class="tabs">
+        {% for log in plant_logs %}
+        <div class="tab {% if not log.cause %}active-log{% endif %}" data-log-id="{{ log.id }}">
+            <strong>
+                {% if log.drive %}{{ log.asset_state.drive.name }}
+                {% elif log.plc %}{{ log.asset_state.plc.plc_name }}
+                {% else %}Misc{% endif %}
+            </strong>
+            <br>
+            <small>
+                {{ log.start_time|date:"H:i" }} →
+                {% if log.end_time %}{{ log.end_time|date:"H:i" }}{% else %}Running{% endif %}
+            </small>
+        </div>
+        {% endfor %}
+    </div>
+
+
+    <div id="log-panel">
+        {% for log in plant_logs %}
+        <div class="log-entry" data-log-id="{{ log.id }}">
+
+            <strong>
+                {% if log.drive %}Drive: {{ log.asset_state.drive.name }}
+                {% elif log.plc %}PLC: {{ log.asset_state.plc.plc_name }}
+                {% else %}Misc{% endif %}
+            </strong>
+
+            <p>
+                {{ log.start_time|date:"H:i" }} →
+                {% if log.end_time %}{{ log.end_time|date:"H:i" }}{% else %}Running{% endif %}
+            </p>
+
+            {% if not shift.is_locked %}
+            <form class="cause-form" data-log-id="{{ log.id }}">
+
+                <select name="cause">
+                    <option value="">-- Select Cause --</option>
+
+                    {% if log.drive %}
+                    {% for c in log.drive.cause_choices.all %}
+                    <option value="{{ c.id }}" {% if log.cause_id == c.id %}selected{% endif %}>
+                        {{ c.description }}
+                    </option>
+                    {% endfor %}
+                    {% elif log.plc %}
+                    {% for c in log.plc.cause_choices.all %}
+                    <option value="{{ c.id }}" {% if log.cause_id == c.id %}selected{% endif %}>
+                        {{ c.description }}
+                    </option>
+                    {% endfor %}
+                    {% else %}
+                    {% for c in misc_causes %}
+                    <option value="{{ c.id }}" {% if log.cause_id == c.id %}selected{% endif %}>
+                        {{ c.description }}
+                    </option>
+                    {% endfor %}
+                    {% endif %}
+                </select>
+
+                <textarea name="cause_remarks"
+                            placeholder="Remarks / details"
+                            rows="2">{{ log.cause_remarks }}</textarea>
+
+                <button type="submit">Save</button>
+            </form>
+            {% else %}
+            <p>
+                Cause: {{ log.cause.description|default:"-" }} <br>
+                Remarks: {{ log.cause_remarks|default:"-" }}
+            </p>
+            {% endif %}
+
+            <hr>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- ----------- FOOTER ----------- -->
+    <div class="footer">
+        <div class="signature">Supervisor Signature</div>
+        <button onclick="window.print()">🖨 Print</button>
+    </div>
+
+    <script>
+        function recalcTrips() {
+            const a = parseInt($('#trip_a').val()) || 0;
+            const b = parseInt($('#trip_b').val()) || 0;
+            $('#total_trips').val(a + b);
+        }
+
+        // Recalculate live
+        $('#trip_a, #trip_b').on('input', recalcTrips);
+
+        // Calculate once on page load
+        $(document).ready(recalcTrips);
+    </script>
+
+    <script>
+        $('#shift-kpi-form').on('submit', function (e) {
+            e.preventDefault();
+
+            $.post(
+                "{% url 'logstats:update_shift_kpis' shift.id %}",
+                $(this).serialize(),
+                function (resp) {
+                    if (resp.status === "success") {
+                        alert("Saved");
+                    } else {
+                        alert(resp.message || "Error");
+                    }
+                }
+            );
+        });
+    </script>
+    <script>
+        function bindCauseForms() {
+            $('.cause-form').off('submit').on('submit', function(e){
+                e.preventDefault();
+
+                let form = $(this);
+                let logId = form.data('log-id');
+
+                $.post(
+                    "{% url 'logstats:update_plantlog_cause' 0 %}".replace("0", logId),
+                    {
+                        cause: form.find('select[name="cause"]').val(),
+                        cause_remarks: form.find('textarea[name="cause_remarks"]').val(),
+                        csrfmiddlewaretoken: '{{ csrf_token }}'
+                    },
+                    function(resp){
+                        if(resp.status !== "success"){
+                            alert(resp.message);
+                        }
+                    }
+                );
+            });
+        }
+
+        let autoRefreshEnabled = true;
+
+        $(document).on('focus', 'input, textarea, select', function () {
+            autoRefreshEnabled = false;
+        });
+
+        $(document).on('blur', 'input, textarea, select', function () {
+            autoRefreshEnabled = true;
+        });
+
+        function refreshLogs() {
+            if (!autoRefreshEnabled) return;
+
+            $.post(
+                "{% url 'logstats:operator_shift_logs_partial' shift.id %}",
+                { csrfmiddlewaretoken: '{{ csrf_token }}' },
+                function (html) {
+                    $('#log-panel').html(html);
+                    bindCauseForms();
+                }
+            );
+        }
+
+
+        //function refreshLogs() {
+        //    $.post(
+        //        "{% url 'logstats:operator_shift_logs_partial' shift.id %}",
+        //        {csrfmiddlewaretoken: '{{ csrf_token }}'},
+        //        function(html){
+        //            $('#log-panel').html(html);
+        //            bindCauseForms();
+        //        }
+        //    );
+        //}
+
+        $(document).ready(function(){
+            bindCauseForms();
+            setInterval(refreshLogs, 5000);
+        });
+    </script>
+
+    <!--<script>
+        function bindCauseForms() {
+            $('.cause-form').off('submit').on('submit', function(e){
+                e.preventDefault();
+                let form = $(this);
+                let log_id = form.data('log-id');
+                let other_cause = form.find('input[name="other_cause"]').val();
+                $.post("{% url 'logstats:update_plantlog_cause' 0 %}".replace('0', log_id),
+                    {other_cause: other_cause, csrfmiddlewaretoken:'{{ csrf_token }}'}, function(data){
+                        if(data.status==='success'){
+                            form.find('input[name="other_cause"]').val(data.cause_display);
+                            form.find('select[name="cause"]').val('other');
+                        } else {
+                            alert(data.message);
+                        }
+                    });
+            });
+
+            $('.delete-cause').off('click').on('click', function(){
+                let log_id = $(this).data('log-id');
+                $.post("{% url 'logstats:delete_plantlog_cause' 0 %}".replace('0', log_id),
+                    {csrfmiddlewaretoken:'{{ csrf_token }}'}, function(data){
+                        if(data.status==='success'){
+                            location.reload();
+                        }
+                    });
+            });
+        }
+
+        function refreshLogs() {
+            $.post(
+                "{% url 'logstats:operator_shift_logs_partial' shift.id %}",
+                { csrfmiddlewaretoken: '{{ csrf_token }}' },
+                function (html) {
+                    $('#log-panel').html(html);
+                    bindCauseForms();
+                }
+            );
+        }
+
+        $(document).ready(function(){
+            bindCauseForms();
+            setInterval(refreshLogs, 5000);
+        });
+    </script>-->
+    <script>
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let cookie of cookies) {
+                    cookie = cookie.trim();
+                    if (cookie.startsWith(name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        $.ajaxSetup({
+            headers: {
+                "X-CSRFToken": getCookie("csrftoken")
+            }
+        });
+    </script>
+
+</body>
+</html>

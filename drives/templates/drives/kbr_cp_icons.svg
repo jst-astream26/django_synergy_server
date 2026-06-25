@@ -1,0 +1,41 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" style="display: none;">
+	<symbol id="icon-motor" viewBox="0 0 100 100">
+		<circle cx="50" cy="50" r="40" fill="currentColor" />
+	</symbol>
+
+	<symbol id="icon-pump" viewBox="0 0 100 100">
+		<rect x="20" y="20" width="60" height="60" fill="currentColor" />
+	</symbol>
+
+	<symbol id="icon-conveyor" viewBox="0 0 100 100">
+		<polygon points="10,90 50,10 90,90" fill="currentColor" />
+	</symbol>
+
+	<!-- Apron Feeder -->
+	<symbol id="apronFeeder" viewBox="0 0 600 200">
+		<rect x="50" y="50" width="500" height="100" fill="#ccc" stroke="black" stroke-width="3" />
+		<rect x="90" y="140" width="420" height="10" fill="black" />
+		<rect x="90" y="70" width="420" height="10" fill="black" />
+		<g id="plates">
+			<rect x="100" y="80" width="40" height="50" class="plate" />
+			<rect x="160" y="80" width="40" height="50" class="plate" />
+		</g>
+	</symbol>
+
+	<!-- Belt Conveyor -->
+	<symbol id="beltConveyor" viewBox="0 0 400 100">
+		<rect x="50" y="40" width="300" height="20" fill="gray" />
+	</symbol>
+
+	<!-- Crusher -->
+	<symbol id="jawCrusher" viewBox="0 0 200 200">
+		<circle cx="100" cy="100" r="50" fill="red" />
+	</symbol>
+
+	<!-- Screen -->
+	<symbol id="vibratingScreen" viewBox="0 0 300 200">
+		<rect x="50" y="50" width="200" height="100" fill="blue" />
+	</symbol>
+	
+</svg>

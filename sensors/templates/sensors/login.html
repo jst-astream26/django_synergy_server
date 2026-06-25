@@ -1,0 +1,173 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Company Login</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .login-box {
+            background-color: #e6f0ff;
+            border: 2px solid #007BFF;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+            width: 350px;
+        }
+
+            .login-box h2 {
+                color: #003366;
+                margin-bottom: 20px;
+            }
+
+        input[type="text"], input[type="password"] {
+            width: 80%;
+            padding: 10px;
+            margin: 8px 0;
+            border: 1px solid #007BFF;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        .captcha-box {
+            font-size: 22px;
+            letter-spacing: 3px;
+            font-weight: bold;
+            color: #003366;
+            background: #fff;
+            border: 1px dashed #007BFF;
+            display: inline-block;
+            padding: 8px 16px;
+            margin: 10px 0;
+            user-select: none;
+        }
+
+        button {
+            background-color: #007BFF;
+            color: white;
+            padding: 10px 25px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+            button:hover {
+                background-color: #0056b3;
+            }
+
+        .header {
+            margin-bottom: 20px;
+        }
+
+            .header img {
+                width: 60px;
+                height: auto;
+            }
+
+            .header h1 {
+                color: #003366;
+                font-size: 22px;
+                margin: 10px 0 0;
+            }
+
+        .messages {
+            color: red;
+            font-weight: bold;
+        }
+        .flex-container {
+            display: flex;
+            background-color: whitesmoke;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+        }
+        .flex-child0 {
+            /*flex: 1;*/
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            background-color: lightcoral;
+            /*border: 2px solid blue;*/
+            /*margin: 5px;*/
+            justify-content: left;
+            align-items: center;
+        }
+        .header-image-box {
+            width: 100%;
+            height: 200px;
+            /*max-width: 300px;*/ /* same max width for all images */
+            aspect-ratio: 16 / 9; /* keeps a fixed rectangular ratio */
+            overflow: hidden;
+            margin: 0 auto;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+            .header-image-box img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover; /* crops images to fill without distortion */
+                border-radius: 10px;
+                transition: transform 0.3s ease;
+            }
+
+        @media (max-width: 576px) {
+            .header-image-box {
+                max-width: 90%;
+                /*aspect-ratio: 16 / 9;*/
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="flex-container">
+        <div class="flex-child0">
+            <div class="header-image-box">
+                <img src="{% static '/sensors/images/watermark6.png' %}" alt="Dashboard">
+            </div>
+            <div class="col text-center">
+                <h2 class="fw-bold text-primary">Monitoring Systems</h2>
+            </div>
+        </div>
+        <div class="login-box">
+
+            <h2>Login</h2>
+
+            {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                {{ message }}
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+                <input type="text" name="username" placeholder="Username" required><br>
+                <input type="password" name="password" placeholder="Password" required><br>
+
+                <div class="captcha-box">{{ captcha }}</div><br>
+                <input type="text" name="captcha" placeholder="Enter CAPTCHA" required><br>
+
+                <button type="submit">Login</button>
+            </form>
+        </div>
+    </div>
+
+</body>
+</html>

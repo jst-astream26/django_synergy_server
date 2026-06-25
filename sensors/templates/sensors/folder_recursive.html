@@ -1,0 +1,28 @@
+﻿{% if node.type == "folder" %}
+<div class="folder level-{{ level }}" onclick="toggleFolder(this)">
+    <span class="toggle-icon">➕</span>{{ node.name }}
+</div>
+<div class="children hidden">
+    {% for child in node.children %}
+    {% include "sensors/folder_recursive.html" with node=child level=level|add:1 %}
+    {% endfor %}
+</div>
+{% else %}
+{% with ext=node.name|lower %}
+<div class="file" data-file="{{ node.path }}" onclick="loadFile('{{ node.path }}')">
+    {% if ext|slice:"-4:" == ".pdf" %} 📕
+    {% elif ext|slice:"-4:" == ".doc" or ext|slice:"-5:" == ".docx" %} 📄
+    {% elif ext|slice:"-4:" == ".xls" or ext|slice:"-5:" == ".xlsx" %} 📊
+    {% elif ext|slice:"-4:" == ".mp4" or ext|slice:"-4:" == ".avi" or ext|slice:"-4:" == ".mov" %} 🎞️
+    {% elif ext|slice:"-4:" == ".mp3" or ext|slice:"-4:" == ".wav" %} 🎵
+    {% elif ext|slice:"-4:" == ".jpg" or ext|slice:"-4:" == ".png" or ext|slice:"-4:" == ".svg" %} 🖼️
+    {% else %} 📁
+    {% endif %}
+    {{ node.name }}
+</div>
+{% endwith %}
+{% endif %}
+
+
+
+

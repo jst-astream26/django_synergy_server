@@ -1,0 +1,14 @@
+﻿<ul>
+    {% for child in node.children %}
+    {% if child.is_file %}
+    <li>
+        <a href="{{ media_url }}{{ child.path }}" target="_blank">{{ child.name }}</a>
+    </li>
+    {% else %}
+    <li>
+        <a href="/documents/{{ child.path }}/">{{ child.name }}</a>
+        {% include "sensors/folder_recursive.html" with node=child %}
+    </li>
+    {% endif %}
+    {% endfor %}
+</ul>

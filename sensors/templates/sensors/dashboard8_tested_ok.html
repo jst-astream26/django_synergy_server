@@ -1,0 +1,144 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Plant Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .sensor-panel {
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            padding: 10px;
+            margin: 10px;
+            width: 400px;
+            display: inline-block;
+            vertical-align: top;
+        }
+
+        .offline-badge {
+            color: red;
+            font-weight: bold;
+        }
+
+        .chart-options {
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h2>📊 Sensor Dashboard</h2>
+    <div id="sensorGrid"></div>
+
+    <script>
+        const wsUrl = `ws://${window.location.hostname}:${window.location.port || 8000}/ws/dashboard/`;
+        const socket = new WebSocket(wsUrl);
+
+        const charts = {};
+        const monthlyLines = {};
+
+        function createChart(sensorId, monthlyAvg) {
+            const panel = document.createElement("div");
+            panel.className = "sensor-panel";
+            panel.innerHTML = `
+            <h3 id="title_${sensorId}">${sensorId}</h3>
+            <canvas id="chart_${sensorId}"></canvas>
+            <div class="chart-options">
+              <label>Type:
+                <select onchange="changeChartType('${sensorId}', this.value)">
+                  <option value="line">Line</option>
+                  <option value="bar">Bar</option>
+                  <option value="radar">Radar</option>
+                </select>
+              </label>
+            </div>
+          `;
+            document.getElementById("sensorGrid").appendChild(panel);
+
+            const ctx = document.getElementById(`chart_${sensorId}`).getContext("2d");
+            charts[sensorId] = new Chart(ctx, {
+                type: "line",
+                data: {
+                    labels: [],
+                    datasets: [
+                        {
+                            label: sensorId,
+                            data: [],
+                            borderColor: "blue",
+                            backgroundColor: "rgba(0,0,255,0.2)",
+                            borderWidth: 2,
+                        },
+                        {
+                            label: "Monthly Avg",
+                            data: [],
+                            borderColor: "black",
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            pointRadius: 0,
+                            fill: false,
+                        }
+                    ]
+                },
+                options: { responsive: true }
+            });
+
+            if (monthlyAvg !== null) {
+                monthlyLines[sensorId] = monthlyAvg;
+            }
+        }
+
+        function updateChart(sensorId, value, timestamp, isOffline, monthlyAvg) {
+            if (!charts[sensorId]) {
+                createChart(sensorId, monthlyAvg);
+            }
+            const chart = charts[sensorId];
+
+            // add new data point
+            chart.data.labels.push(timestamp);
+            chart.data.datasets[0].data.push(value);
+
+            // keep only 50 points
+            if (chart.data.labels.length > 50) {
+                chart.data.labels.shift();
+                chart.data.datasets[0].data.shift();
+            }
+
+            // update monthly avg line
+            if (monthlyAvg !== null) {
+                monthlyLines[sensorId] = monthlyAvg;
+                chart.data.datasets[1].data = Array(chart.data.labels.length).fill(monthlyAvg);
+            }
+
+            chart.update();
+
+            // offline status
+            const titleEl = document.getElementById(`title_${sensorId}`);
+            if (isOffline) {
+                titleEl.innerHTML = `${sensorId} <span class="offline-badge">(Offline)</span>`;
+            } else {
+                titleEl.innerHTML = sensorId;
+            }
+        }
+
+        function changeChartType(sensorId, newType) {
+            const chart = charts[sensorId];
+            chart.config.type = newType;
+            chart.update();
+        }
+
+        socket.onmessage = (event) => {
+            const msg = JSON.parse(event.data);
+
+            if (msg.type === "history") {
+                for (const [sensorId, info] of Object.entries(msg.data)) {
+                    const { readings, is_offline, monthly_avg } = info;
+                    readings.reverse().forEach(r => updateChart(sensorId, r.value, r.timestamp, is_offline, monthly_avg));
+                }
+            }
+
+            if (msg.type === "update") {
+                const { sensor_id, value, timestamp, is_offline, monthly_avg } = msg.data;
+                updateChart(sensor_id, value, timestamp, is_offline, monthly_avg);
+            }
+        };
+    </script>
+</body>
+</html>

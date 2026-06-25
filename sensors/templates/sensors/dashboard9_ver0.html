@@ -1,0 +1,179 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Plant Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .sensor-panel {
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            padding: 10px;
+            margin: 10px;
+            width: 400px;
+            display: inline-block;
+            vertical-align: top;
+        }
+
+        .offline-badge {
+            color: red;
+            font-weight: bold;
+        }
+
+        .chart-options {
+            margin-top: 5px;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <h2>📊 Sensor Dashboard</h2>
+        <div>
+            <a href="{% url 'logout' %}">Logout</a>
+        </div>
+    </div>
+
+    <div id="sensorGrid">
+        {% for slot, sensor in slots.items %}
+        <div class="sensor-panel">
+            <h3 id="title_{{ sensor.sensor_id }}">
+                {{ sensor.sensor_id }} ({{ sensor.sensor_type }})
+            </h3>
+
+            <canvas id="chart_{{ sensor.sensor_id }}"></canvas>
+
+            <!-- Dropdown for selecting sensor -->
+            <form method="POST" action="{% url 'update_dashboard_choice' %}">
+                {% csrf_token %}
+                <input type="hidden" name="slot" value="{{ slot }}">
+                <label>
+                    Sensor:
+                    <select name="sensor_id" onchange="this.form.submit()">
+                        {% for s in sensors %}
+                        <option value="{{ s.sensor_id }}" {% if s.sensor_id == sensor.sensor_id %}selected{% endif %}>
+                            {{ s.sensor_id }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </label>
+            </form>
+
+            <!-- Chart type dropdown -->
+            <div class="chart-options">
+                <label>
+                    Type:
+                    <select onchange="changeChartType('{{ sensor.sensor_id }}', this.value)">
+                        <option value="line">Line</option>
+                        <option value="bar">Bar</option>
+                        <option value="radar">Radar</option>
+                    </select>
+                </label>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <script>
+        const wsUrl = `ws://${window.location.hostname}:${window.location.port || 8000}/ws/dashboard/`;
+        const socket = new WebSocket(wsUrl);
+
+        const charts = {};
+        const monthlyLines = {};
+
+        function createChart(sensorId, monthlyAvg) {
+            const ctx = document.getElementById(`chart_${sensorId}`).getContext("2d");
+            charts[sensorId] = new Chart(ctx, {
+                type: "line",
+                data: {
+                    labels: [],
+                    datasets: [
+                        {
+                            label: sensorId,
+                            data: [],
+                            borderColor: "blue",
+                            backgroundColor: "rgba(0,0,255,0.2)",
+                            borderWidth: 2,
+                        },
+                        {
+                            label: "Monthly Avg",
+                            data: [],
+                            borderColor: "black",
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            pointRadius: 0,
+                            fill: false,
+                        }
+                    ]
+                },
+                options: { responsive: true }
+            });
+
+            if (monthlyAvg !== null) {
+                monthlyLines[sensorId] = monthlyAvg;
+            }
+        }
+
+        function updateChart(sensorId, value, timestamp, isOffline, monthlyAvg) {
+            if (!charts[sensorId]) {
+                createChart(sensorId, monthlyAvg);
+            }
+            const chart = charts[sensorId];
+
+            chart.data.labels.push(timestamp);
+            chart.data.datasets[0].data.push(value);
+
+            if (chart.data.labels.length > 50) {
+                chart.data.labels.shift();
+                chart.data.datasets[0].data.shift();
+            }
+
+            if (monthlyAvg !== null) {
+                monthlyLines[sensorId] = monthlyAvg;
+                chart.data.datasets[1].data = Array(chart.data.labels.length).fill(monthlyAvg);
+            }
+
+            chart.update();
+
+            const titleEl = document.getElementById(`title_${sensorId}`);
+            if (titleEl) {
+                if (isOffline) {
+                    titleEl.innerHTML = `${sensorId} <span class="offline-badge">(Offline)</span>`;
+                } else {
+                    titleEl.innerHTML = `${sensorId}`;
+                }
+            }
+        }
+
+        function changeChartType(sensorId, newType) {
+            const chart = charts[sensorId];
+            if (chart) {
+                chart.config.type = newType;
+                chart.update();
+            }
+        }
+
+        socket.onmessage = (event) => {
+            const msg = JSON.parse(event.data);
+
+            if (msg.type === "history") {
+                for (const [sensorId, info] of Object.entries(msg.data)) {
+                    const { readings, is_offline, monthly_avg } = info;
+                    readings.reverse().forEach(r =>
+                        updateChart(sensorId, r.value, r.timestamp, is_offline, monthly_avg)
+                    );
+                }
+            }
+
+            if (msg.type === "update") {
+                const { sensor_id, value, timestamp, is_offline, monthly_avg } = msg.data;
+                updateChart(sensor_id, value, timestamp, is_offline, monthly_avg);
+            }
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+﻿<div id="plant-log-form"
+     data-editing="{% if is_edit %}true{% else %}false{% endif %}"
+     data-edit-start="{% if is_edit %}{{ now|date:'U' }}{% endif %}">
+
+    <h3 class="fw-semibold mb-3 text-white">
+        {% if is_edit %}
+        ✏️ Edit Plant Log
+        {% else %}
+        ➕ Add Manual Plant Log
+        {% endif %}
+    </h3>
+
+    {% if message %}
+    <div class="card border-0 shadow-sm mb-3" confirmsuccess>
+        <div class="card-body d-flex align-items-center gap-2 bg-success-subtle rounded">
+            <span class="badge bg-success rounded-pill">✓</span>
+            <span class="fw-medium text-success">
+                {{ message }}
+            </span>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="card shadow-sm border-0">
+        <!-- Card Header -->
+        <div class="card-header bg-gradient text-white"
+             style="background: linear-gradient(135deg, #1e3c72, #2a5298);">
+            <span class="fw-semibold">Plant Log Composer</span>
+            <small class="opacity-75 ms-2">AI-assisted entry</small>
+        </div>
+
+        <!-- Card Body -->
+        <div class="card-body bg-light-subtle">
+
+            <form hx-post="{% url 'logstats:composite_plantlog' %}"
+                    hx-target="#plant-log-form"
+                    hx-swap="innerHTML"
+                    hx-trigger="submit">
+
+                {% csrf_token %}
+
+                <input type="hidden" name="plantlog_id" value="{{ plantlog.id }}">
+
+                <ul class="nav nav-pills mb-3 gap-2" role="tablist">
+                    <li class="nav-item">
+                        <button type="button" class="nav-link active"
+                                data-bs-toggle="tab"
+                                data-bs-target="#event">
+                            ⚡ Event
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button type="button" class="nav-link"
+                                data-bs-toggle="tab"
+                                data-bs-target="#activity">
+                            🏭 Activity
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button type="button" class="nav-link"
+                                data-bs-toggle="tab"
+                                data-bs-target="#cause">
+                            🧠 Cause
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button type="button" class="nav-link"
+                                data-bs-toggle="tab"
+                                data-bs-target="#log">
+                            📝 Log
+                        </button>
+                    </li>
+                </ul>
+
+                <!--<div class="row g-3 mb-3">
+                    {{ common_department_form.department }}
+                </div>-->
+                <!-- Tab Content -->
+                <div class="tab-content bg-white rounded shadow-sm p-4">
+
+                    <!-- EVENT -->
+                    <div class="tab-pane fade show active" id="event">
+                        <div class="row g-3">
+                            {{ event_form.event_type }}
+                            {{ event_form.drive }}
+                            {{ event_form.plc }}
+                        </div>
+                    </div>
+
+                    <!-- ACTIVITY -->
+                    <div class="tab-pane fade" id="activity">
+                        <div class="row g-3">
+                            {{ activity_form.department }}
+                            {{ activity_form.activity_type }}
+                        </div>
+                    </div>
+
+                    <!-- CAUSE -->
+                    <div class="tab-pane fade" id="cause">
+                        <div class="row g-3">
+                            {{ cause_form.department_code }}
+                            {{ cause_form.category }}
+                        </div>
+                    </div>
+
+                    <!-- PLANT LOG -->
+                    <div class="tab-pane fade" id="log">
+                        <div class="row g-3">
+                            {{ log_form.asset_line }}
+                            {{ log_form.start_time }}
+                            {{ log_form.end_time }}
+                            {{ log_form.remarks }}
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Action Bar -->
+                <div class="d-flex justify-content-end mt-4">
+                    <button class="btn btn-primary px-4 py-2 shadow-sm">
+                        💾 Save Log
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,319 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Operator Shift Log</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link rel="stylesheet" href="{% static 'css/operator_shift_stylesheet.css' %}">
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+</head>
+
+<body>
+
+    <div class="page-wrapper">
+        <!-- ================= HEADER ================= -->
+        <header class="header">
+            <h2>Shift {{ shift.shift }} | {{ shift.date }}</h2>
+            <div class="meta">
+                Operators: {{ shift.operator_1 }}{% if shift.operator_2 %}, {{ shift.operator_2 }}{% endif %}
+                | Supervisor: {{ shift.supervisor }}
+                | Time: {{ now|date:"H:i" }}
+            </div>
+        </header>
+
+        <!-- ================= KPI DASHBOARD ================= -->
+        <section class="kpi-dashboard">
+
+            <!-- -------- Shift KPIs -------- -->
+            <section class="shift-kpi-section">
+                <h4 class="section-title">Shift KPIs</h4>
+
+                <form id="shift-kpi-form">
+                    {% csrf_token %}
+
+                    <div class="kpi-row">
+
+                        <div class="kpi-grid">
+
+                            <div class="util-card">
+                                <h5>Trip A</h5>
+                                <input name="trip_a_line" type="number"
+                                       value="{{ shift.trip_a_line|default:0 }}"
+                                       {% if shift.is_locked %}readonly{% endif %}>
+                            </div>
+
+                            <div class="util-card">
+                                <h5>Trip B</h5>
+                                <input name="trip_b_line" type="number"
+                                       value="{{ shift.trip_b_line|default:0 }}"
+                                       {% if shift.is_locked %}readonly{% endif %}>
+                            </div>
+
+                            <div class="util-card">
+                                <h5>Total Trips</h5>
+                                <input value="{{ shift.total_trips }}" readonly>
+                            </div>
+
+                            <div class="util-card">
+                                <h5>Raw Water</h5>
+                                <input name="raw_water_level"
+                                       value="{{ shift.raw_water_level }}"
+                                       {% if shift.is_locked %}readonly{% endif %}>
+                            </div>
+
+                            <div class="util-card">
+                                <h5>Drinking Water</h5>
+                                <input name="drinking_water_level"
+                                       value="{{ shift.drinking_water_level }}"
+                                       {% if shift.is_locked %}readonly{% endif %}>
+                            </div>
+
+                            <div class="util-card">
+                                <h5>Dumpers</h5>
+                                <input name="dumpers_count"
+                                       value="{{ shift.dumpers_count }}"
+                                       {% if shift.is_locked %}readonly{% endif %}>
+                            </div>
+
+                        </div>
+
+                        {% if not shift.is_locked %}
+                        <div class="kpi-save-wrapper">
+                            <button type="submit" class="btn-save small-save">
+                                Save
+                            </button>
+                        </div>
+                        {% else %}
+                        <div class="locked-banner">Locked</div>
+                        {% endif %}
+
+                    </div>
+                </form>
+            </section>
+
+        </section>
+
+        <section class="lines-dashboard">
+
+
+            <div class="line-column line-a">
+                <!-- Line A KPIs -->
+                <section class="line-kpi-section line-a-card">
+                    <h4 class="section-title">Line A</h4>
+
+                    <div class="kpi-grid small">
+                        <div class="util-card readonly">
+                            <h5>Run Time</h5>
+                            <div class="kpi-value">{{ shift.total_run_time_min_A }} min</div>
+                        </div>
+
+                        <div class="util-card readonly">
+                            <h5>Down Time</h5>
+                            <div class="kpi-value">{{ shift.total_down_time_min_A }} min</div>
+                        </div>
+
+                        <div class="util-card readonly highlight">
+                            <h5>Availability</h5>
+                            <div class="kpi-value">
+                                {{ shift.availability_percent_A|floatformat:1 }}%
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="plant-log-cards"
+                         hx-get="{% url 'logstats:operator_shift_logs_partial' shift.id %}"
+                         hx-vals='{"line":"A"}'
+                         hx-trigger="load, every 5s"
+                         hx-target="this"
+                         hx-swap="innerHTML">
+                    <p class="muted">Loading logs…</p>
+                </section>
+
+
+                <!-- Line A Gantt -->
+                <section class="shift-gantt-section">
+                    <h4 class="section-title">Line A Timeline</h4>
+
+                    <div class="gantt-summary">
+                        <div>Total: {{ shift_gantt_data_A.total_minutes }} min</div>
+                        <div>Downtime: {{ shift_gantt_data_A.downtime_minutes }} min</div>
+                        <div class="availability">
+                            Availability: {{ shift_gantt_data_A.availability_percent }}%
+                        </div>
+                    </div>
+
+                    <div class="gantt-wrapper">
+                        {% for seg in shift_gantt_data_A.segments %}
+                        <div class="gantt-bar {{ seg.type }}"
+                             style="width: {{ seg.width_percent }}%">
+                            {% if seg.type == "downtime" %}
+                            <span class="bar-label">
+                                {{ seg.department }} ({{ seg.duration }}m)
+                            </span>
+                            {% endif %}
+                        </div>
+                        {% empty %}
+                        <div class="muted" style="padding:10px;">
+                            No downtime recorded
+                        </div>
+                        {% endfor %}
+                    </div>
+                </section>
+            </div>
+                
+
+            <div class="line-column line-b">
+                <!-- Line B KPIs -->
+                <section class="line-kpi-section line-b-card">
+                    <h4 class="section-title">Line B</h4>
+
+                    <div class="kpi-grid small">
+                        <div class="util-card readonly">
+                            <h5>Run Time</h5>
+                            <div class="kpi-value">{{ shift.total_run_time_min_B }} min</div>
+                        </div>
+
+                        <div class="util-card readonly">
+                            <h5>Down Time</h5>
+                            <div class="kpi-value">{{ shift.total_down_time_min_B }} min</div>
+                        </div>
+
+                        <div class="util-card readonly highlight">
+                            <h5>Availability</h5>
+                            <div class="kpi-value">
+                                {{ shift.availability_percent_B|floatformat:1 }}%
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="plant-log-cards"
+                            hx-get="{% url 'logstats:operator_shift_logs_partial' shift.id %}"
+                            hx-vals='{"line":"B"}'
+                            hx-trigger="load, every 5s"
+                            hx-target="this"
+                            hx-swap="innerHTML">
+                    <p class="muted">Loading logs…</p>
+                </section>
+
+                <!-- Line B Gantt -->
+                <section class="shift-gantt-section">
+                    <h4 class="section-title">Line B Timeline</h4>
+
+                    <div class="gantt-summary">
+                        <div>Total: {{ shift_gantt_data_B.total_minutes }} min</div>
+                        <div>Downtime: {{ shift_gantt_data_B.downtime_minutes }} min</div>
+                        <div class="availability">
+                            Availability: {{ shift_gantt_data_B.availability_percent }}%
+                        </div>
+                    </div>
+
+                    <div class="gantt-wrapper">
+                        {% for seg in shift_gantt_data_B.segments %}
+                        <div class="gantt-bar {{ seg.type }}"
+                                style="width: {{ seg.width_percent }}%">
+                            {% if seg.type == "downtime" %}
+                            <span class="bar-label">
+                                {{ seg.department }} ({{ seg.duration }}m)
+                            </span>
+                            {% endif %}
+                        </div>
+                        {% empty %}
+                        <div class="muted" style="padding:10px;">
+                            No downtime recorded
+                        </div>
+                        {% endfor %}
+                    </div>
+                </section>
+            </div>
+        </section>
+
+
+        <!-- ================= FOOTER ================= -->
+        <footer class="page-footer">
+            <div class="signature">Supervisor Signature</div>
+            <button onclick="window.print()">🖨 Print</button>
+        </footer>
+    </div>
+
+    
+
+    <script>
+        function recalcTrips() {
+            const a = parseInt($('#trip_a_line').val()) || 0;
+            const b = parseInt($('#trip_b_line').val()) || 0;
+            $('#total_trips').val(a + b);
+        }
+
+        // Recalculate live
+        $('#trip_a, #trip_b').on('input', recalcTrips);
+
+        // Calculate once on page load
+        $(document).ready(recalcTrips);
+    </script>
+
+    <script>
+        $('#shift-kpi-form').on('submit', function (e) {
+            e.preventDefault();
+
+            $.post(
+                "{% url 'logstats:update_shift_kpis' shift.id %}",
+                $(this).serialize(),
+                function (resp) {
+                    if (resp.status === "success") {
+                        alert("Saved");
+                    } else {
+                        alert(resp.message || "Error");
+                    }
+                }
+            );
+        });
+    </script>
+    <script>
+        /* ================= CSRF ================= */
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie) {
+                document.cookie.split(';').forEach(cookie => {
+                    cookie = cookie.trim();
+                    if (cookie.startsWith(name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    }
+                });
+            }
+            return cookieValue;
+        }
+
+        $.ajaxSetup({
+            headers: { "X-CSRFToken": getCookie("csrftoken") }
+        });
+
+        /* ================= STATE ================= */
+        let autoRefreshEnabled = true;
+
+        /* Pause refresh while user is interacting */
+        $(document).on('focus', 'input, textarea, select', () => autoRefreshEnabled = false);
+        $(document).on('blur', 'input, textarea, select', () => autoRefreshEnabled = true);
+
+        /* ================= AUTO REFRESH ================= */
+        function refreshPlantLogs() {
+            if (!autoRefreshEnabled) return;
+
+            $.get(
+                "{% url 'logstats:operator_shift_logs_partial' shift.id %}",
+                function (html) {
+                    $('#log-panel').html(html);
+                }
+            );
+        }
+
+        /* ================= INIT ================= */
+        $(document).ready(function () {
+            refreshPlantLogs();                 // initial load
+            setInterval(refreshPlantLogs, 5000); // every 5 seconds
+        });
+    </script>
+</body>
+</html>

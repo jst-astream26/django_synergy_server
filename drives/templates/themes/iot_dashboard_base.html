@@ -1,0 +1,64 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}IoT Dashboard{% endblock %}</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: "Segoe UI", sans-serif;
+            background: #0d1b2a;
+            color: #d9e6f2;
+        }
+
+        .topbar {
+            background: #1b263b;
+            padding: 16px 28px;
+            font-size: 1.4rem;
+            font-weight: 600;
+            border-bottom: 2px solid #415a77;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 25px;
+        }
+
+        /* Generic Card */
+        .card {
+            background: #1e2d3d;
+            padding: 20px;
+            border-radius: 14px;
+            box-shadow: 0 0 18px rgba(0, 0, 0, 0.4);
+            border: 1px solid #314b60;
+        }
+
+            .card h2 {
+                margin-top: 0;
+                font-size: 1.2rem;
+                font-weight: 500;
+                color: #a9c6dd;
+            }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+    <div class="topbar">
+        IoT Monitoring Dashboard
+    </div>
+
+    <div class="content">
+        {% block content %}{% endblock %}
+    </div>
+
+</body>
+</html>

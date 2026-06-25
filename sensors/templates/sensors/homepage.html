@@ -1,0 +1,384 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Monitoring | Dashboard Home</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+        :root {
+            --ai-bg: #f8fafc; /* light AI background */
+            --ai-surface: #ffffff;
+            --ai-border: #e5e7eb;
+            --ai-text: #0f172a;
+            --ai-muted: #64748b;
+            --ai-accent: #6366f1; /* AI indigo */
+            --ai-accent-soft: #eef2ff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+            color: var(--ai-text);
+        }
+
+        /* CLOCK */
+        .clock-container {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--ai-accent);
+            background: var(--ai-accent-soft);
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: 1px solid var(--ai-border);
+        }
+
+        /* MENU BUTTON */
+        .menu-btn {
+            margin-right: 10px;
+            border-radius: 10px;
+            border: 1px solid var(--ai-border);
+            background: var(--ai-surface);
+            color: var(--ai-text);
+        }
+
+            .menu-btn:hover {
+                background: var(--ai-accent-soft);
+                border-color: var(--ai-accent);
+            }
+
+        /* HEADER IMAGE */
+        .header-image-box {
+            width: 100%;
+            height: 200px;
+            aspect-ratio: 16 / 9;
+            overflow: hidden;
+            margin: 0 auto;
+            border-radius: 16px;
+            background: var(--ai-surface);
+            border: 1px solid var(--ai-border);
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+            .header-image-box img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                border-radius: 16px;
+            }
+
+        /* NAV IMAGE CARDS */
+        .image-box {
+            width: 100%;
+            max-width: 300px;
+            aspect-ratio: 16 / 9;
+            overflow: hidden;
+            margin: 0 auto;
+            border-radius: 16px;
+            background: var(--ai-surface);
+            border: 1px solid var(--ai-border);
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+            .image-box img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                border-radius: 16px;
+                transition: transform 0.25s ease;
+            }
+
+            /* AI hover behavior */
+            .image-box:hover {
+                transform: translateY(-4px);
+                box-shadow: 0 16px 35px rgba(99, 102, 241, 0.15);
+            }
+
+                .image-box:hover img {
+                    transform: scale(1.03);
+                }
+
+        /* HEADINGS */
+        h2, h3 {
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            color: var(--ai-text);
+        }
+
+        h2 {
+            margin-top: 12px;
+        }
+
+        h3 {
+            margin-top: 12px;
+            font-size: 1.1rem;
+            color: #1e293b;
+        }
+
+        /* LINKS */
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* ACTIVE USERS LIST */
+        .list-group-item {
+            border-radius: 10px;
+            border: 1px solid var(--ai-border);
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+        }
+
+        /* MOBILE */
+        @media (max-width: 576px) {
+            .clock-container {
+                margin-top: .5rem;
+            }
+
+            .header-image-box,
+            .image-box {
+                max-width: 95%;
+            }
+        }
+    </style>
+
+
+    <!--<style>
+        body {
+            /*background: url("{% static 'sensors/images/watermark5.png' %}") no-repeat center center fixed;*/
+            background-color: aliceblue;
+            background-size: cover;
+        }
+
+        .clock-container {
+            font-size: 1.3rem;
+            font-weight: 500;
+            color: #0d6efd;
+        }
+
+        .menu-btn {
+            margin-right: 10px;
+        }
+
+        @media (max-width: 576px) {
+            .clock-container {
+                text-align: center;
+                margin-top: .5rem;
+            }
+        }
+        .header-image-box {
+            width: 100%;
+            height: 200px;
+            /*max-width: 300px;*/ /* same max width for all images */
+            aspect-ratio: 16 / 9; /* keeps a fixed rectangular ratio */
+            overflow: hidden;
+            margin: 0 auto;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+            .header-image-box img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover; /* crops images to fill without distortion */
+                border-radius: 10px;
+                transition: transform 0.3s ease;
+            }
+        @media (max-width: 576px) {
+            .header-image-box {
+                max-width: 90%;
+                /*aspect-ratio: 16 / 9;*/
+            }
+        }
+
+        .image-box {
+            width: 100%;
+            max-width: 300px; /* same max width for all images */
+            aspect-ratio: 16 / 9; /* keeps a fixed rectangular ratio */
+            overflow: hidden;
+            margin: 0 auto;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+            .image-box img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover; /* crops images to fill without distortion */
+                border-radius: 10px;
+                transition: transform 0.3s ease;
+            }
+
+                .image-box img:hover {
+                    transform: scale(1.05); /* subtle zoom on hover */
+                }
+
+        @media (max-width: 576px) {
+            .image-box {
+                max-width: 90%;
+                aspect-ratio: 16 / 9;
+            }
+        }
+    </style>-->
+</head>
+<body class="bg-light bg-opacity-75">
+    <div class="container py-4">
+        <div class="header-image-box">
+            <img src="{% static '/sensors/images/watermark6.png' %}" alt="Dashboard">
+        </div>
+        <div class="col text-center">
+            <h2 class="fw-bold text-primary">Monitoring Systems</h2>
+        </div>
+        <!-- HEADER -->
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <button class="btn btn-outline-secondary menu-btn" data-bs-toggle="collapse" data-bs-target="#menuList">Menu</button>
+            </div>
+            <div class="col-md-4 text-md-end text-center">
+
+                {% if request.user.is_authenticated %}
+                <a href="{% url 'sensors:logout' %}" class="btn btn-outline-danger">Logout</a>
+                {% else %}
+                <a href="{% url 'sensors:login' %}" class="btn btn-primary">Login</a>
+                {% endif %}
+            </div>
+            <div class="collapse" id="menuList">
+                <div class="card card-body mt-2">
+                    <a href="/dashboard/" class="btn btn-outline-primary mb-2">Dashboard</a>
+                    <a href="/dashboard/" class="btn btn-outline-primary mb-2">Reports</a>
+                    <a href="/settings/" class="btn btn-outline-primary mb-2">Settings</a>
+                </div>
+            </div>
+        </div>
+
+        <hr>
+
+        <!-- MENU & LOGIN -->
+        <div class="row mb-4">
+            <div class="col text-center">
+                <div id="clock" class="clock-container"></div>
+            </div>
+        </div>
+
+        <!-- 3 NAV BUTTONS / IMAGES -->
+        <div class="row text-center mb-5">
+            <div class="col-md-4 mb-3">
+                <!--<a href="/dashboard/">-->
+                <a href="{% url 'drives:plc_room' %}">
+                    <div class="image-box">
+                        <img src="{% static '/sensors/images/dashboard.png' %}" alt="Dashboard">
+                    </div>
+                    <h3>DASHBOARD</h3>
+                </a>
+            </div>
+            <div class="col-md-4 mb-3">
+                <a href="/dashboard/">
+                    <div class="image-box">
+                        <img src="{% static '/sensors/images/sensors_thumb.png' %}" alt="Sensors">
+                    </div>
+                    <h3>SENSORS</h3>
+                </a>
+            </div>
+            <div class="col-md-4 mb-3">
+                <a href="/documents/">
+                    <div class="image-box">
+                        <img src="{% static '/sensors/images/database_thumb.png' %}" alt="Documents">
+                    </div>
+                    <h3>DOCUMENTS</h3>
+                </a>
+            </div>
+        </div>
+
+        <!-- ACTIVE USERS -->
+        <div class="row">
+            <div class="col-12">
+                <h4>🟢 Active Users (last 5 min)</h4>
+                <ul id="activeUsersList" class="list-group"></ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+    // ---- CLOCK ----
+    let serverTime = new Date("{{ server_time|date:'Y-m-d H:i:s' }}");
+    function updateClock() {
+      serverTime.setSeconds(serverTime.getSeconds() + 1);
+      document.getElementById('clock').textContent = serverTime.toLocaleString();
+    }
+    setInterval(updateClock, 1000); updateClock();
+
+    //..................Working code........commented to reduce load on sqlite........//
+    // ---- ACTIVE USERS AUTO-REFRESH ----
+    async function loadActiveUsers() {
+      try {
+          const resp = await fetch("{% url 'sensors:get_active_users' %}");
+        const data = await resp.json();
+        const list = document.getElementById("activeUsersList");
+        list.innerHTML = "";
+        if (data.users.length === 0) {
+          list.innerHTML = "<li class='list-group-item'>No active users</li>";
+        } else {
+          data.users.forEach(u => {
+            const li = document.createElement("li");
+            li.className = "list-group-item";
+            li.textContent = u;
+            list.appendChild(li);
+          });
+        }
+      } catch (e) {
+        console.error("Failed to fetch active users:", e);
+      }
+    }
+    loadActiveUsers();
+    setInterval(loadActiveUsers, 30000); // every 30 s
+        //..................Working code ends........//
+
+    //async function fetchInternetTime() {
+    //  try {
+    //    const response = await fetch("https://worldtimeapi.org/api/ip");
+    //    const data = await response.json();
+    //    return new Date(data.datetime);
+    //  } catch {
+    //    return new Date(); // fallback
+    //  }
+    //}
+
+    //(async () => {
+    //  let currentTime = await fetchInternetTime();
+    //  function updateClock() {
+    //    currentTime.setSeconds(currentTime.getSeconds() + 1);
+    //    document.getElementById('clock').textContent = currentTime.toLocaleString();
+    //  }
+    //  setInterval(updateClock, 1000);
+    //  updateClock();
+    //})();
+
+    </script>
+</body>
+</html>

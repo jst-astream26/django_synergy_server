@@ -1,0 +1,35 @@
+﻿{% extends "iot_dashboard_base.html" %}
+{% block title %}Bar Meters{% endblock %}
+
+{% block extra_css %}
+<style>
+.meter-wrapper {
+    width: 100%;
+    background: #122131;
+    border-radius: 10px;
+    height: 30px;
+    overflow: hidden;
+    border: 1px solid #2f4558;
+}
+
+.meter-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #29c7ac, #51eaea);
+    width: {{ pressure }}%;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Pressure</h2>
+
+    <div class="meter-wrapper">
+        <div class="meter-fill"></div>
+    </div>
+
+    <p style="margin-top: 10px;">
+        <strong>{{ pressure }}%</strong> pressure level
+    </p>
+</div>
+{% endblock %}

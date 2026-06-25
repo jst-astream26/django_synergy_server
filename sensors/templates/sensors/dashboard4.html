@@ -1,0 +1,151 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Multi-Sensor Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+
+        .sensor-tab {
+            margin-bottom: 40px;
+        }
+
+        .alert {
+            color: red;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>📊 Multi-Sensor Dashboard</h1>
+    <div id="sensors-container"></div>
+
+    <!-- Buzzer Sound -->
+    <audio id="buzzer" src="https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg"></audio>
+
+    <script>
+    const API_BASE = "/api";  // Django REST API
+    const WS_BASE = "ws://" + window.location.host + "/ws/sensor/"; // Django WebSocket
+
+    // Dynamically load all sensors
+    async function loadSensors() {
+      const res = await fetch(`${API_BASE}/sensors/`);
+      const sensors = await res.json();
+      const container = document.getElementById("sensors-container");
+
+      sensors.forEach(sensor => {
+        // Create sensor tab
+        const div = document.createElement("div");
+        div.classList.add("sensor-tab");
+        div.innerHTML = `
+          <h2>${sensor.location} (ID: ${sensor.sensor_id})</h2>
+          <select id="chartType-${sensor.sensor_id}">
+            <option value="line">Line</option>
+            <option value="bar">Bar</option>
+            <option value="radar">Radar</option>
+          </select>
+          <canvas id="chart-${sensor.sensor_id}" width="600" height="300"></canvas>
+          <p id="alert-${sensor.sensor_id}" class="alert"></p>
+        `;
+        container.appendChild(div);
+
+        // Load historical data + start chart
+        loadHistoricalData(sensor.sensor_id);
+      });
+    }
+
+    // Fetch historical readings
+    async function loadHistoricalData(sensorId) {
+      const res = await fetch(`${API_BASE}/readings/?sensor_id=${sensorId}`);
+      const readings = await res.json();
+
+      const labels = readings.map(r => new Date(r.timestamp).toLocaleTimeString());
+      const data = readings.map(r => r.value);
+
+      createChart(sensorId, labels, data);
+
+      // Start WebSocket live updates
+      startWebSocket(sensorId);
+    }
+
+    // Create Chart.js chart
+    function createChart(sensorId, labels, data) {
+      const ctx = document.getElementById(`chart-${sensorId}`).getContext("2d");
+      const chartTypeSelect = document.getElementById(`chartType-${sensorId}`);
+
+      let chart = new Chart(ctx, {
+        type: chartTypeSelect.value,
+        data: {
+          labels: labels,
+          datasets: [{
+            label: `Sensor ${sensorId} Data`,
+            data: data,
+            borderColor: "blue",
+            backgroundColor: "rgba(0, 0, 255, 0.3)"
+          }]
+        }
+      });
+
+      // Update chart type on selection change
+      chartTypeSelect.addEventListener("change", () => {
+        chart.destroy();
+        chart = new Chart(ctx, {
+          type: chartTypeSelect.value,
+          data: {
+            labels: labels,
+            datasets: [{
+              label: `Sensor ${sensorId} Data`,
+              data: data,
+              borderColor: "blue",
+              backgroundColor: "rgba(0, 0, 255, 0.3)"
+            }]
+          }
+        });
+      });
+
+      // Store reference for WebSocket updates
+      window[`chart_${sensorId}`] = chart;
+    }
+
+    // Start WebSocket for live updates
+    function startWebSocket(sensorId) {
+      const socket = new WebSocket(WS_BASE + sensorId + "/");
+
+      socket.onmessage = function(event) {
+        const data = JSON.parse(event.data);
+        const chart = window[`chart_${sensorId}`];
+        const alertBox = document.getElementById(`alert-${sensorId}`);
+        const buzzer = document.getElementById("buzzer");
+
+        if (chart) {
+          const timeLabel = new Date().toLocaleTimeString();
+          chart.data.labels.push(timeLabel);
+          chart.data.datasets[0].data.push(data.value);
+
+          if (chart.data.labels.length > 20) { // keep last 20
+            chart.data.labels.shift();
+            chart.data.datasets[0].data.shift();
+          }
+
+          chart.update();
+
+          // 🚨 Anomaly Detection (threshold example: > 80)
+          if (data.value > 30) {
+            alertBox.textContent = "⚠️ Anomaly Detected!";
+            buzzer.play();
+          } else {
+            alertBox.textContent = "";
+          }
+        }
+      };
+    }
+
+    // Init
+    loadSensors();
+    </script>
+</body>
+</html>

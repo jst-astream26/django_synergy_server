@@ -1,0 +1,17 @@
+﻿<!-- templates/logs/partials/log_list.html -->
+<table class="table table-sm">
+    <tr>
+        <th>Start</th>
+        <th>End</th>
+        <th>Event</th>
+        <th>Activity</th>
+    </tr>
+    {% for log in logs %}
+    <tr>
+        <td>{{ log.start_time }}</td>
+        <td>{{ log.end_time|default:"OPEN" }}</td>
+        <td>{{ log.event }}</td>
+        <td>{{ log.department_activity }}</td>
+    </tr>
+    {% endfor %}
+</table>

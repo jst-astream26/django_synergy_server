@@ -1,0 +1,88 @@
+﻿{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <h2>📊 Sensor Dashboard</h2>
+
+    <div class="row">
+        {% for sensor in sensors %}
+        <div class="col-md-6">
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">{{ sensor.name }}</h5>
+                    <canvas id="chart-{{ sensor.id }}"></canvas>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const dashboardSocket = new WebSocket(`ws://${window.location.host}/ws/dashboard/`);
+
+    dashboardSocket.onopen = () => {
+        console.log("✅ Dashboard WebSocket connected");
+        {% for sensor in sensors %}
+        dashboardSocket.send(JSON.stringify({ subscribe: "{{ sensor.sensor_id }}" }));
+        {% endfor %}
+    };
+
+    dashboardSocket.onmessage = (event) => {
+        const data = JSON.parse(event.data);
+
+        // 🔹 Live value
+        if (data.value !== undefined) {
+            const chart = window[`chart_${data.sensor_id}`];
+            if (chart) {
+                const timestamp = new Date().toLocaleTimeString();
+                chart.data.labels.push(timestamp);
+                chart.data.datasets[0].data.push(data.value);
+
+                if (chart.data.labels.length > 50) {
+                    chart.data.labels.shift();
+                    chart.data.datasets[0].data.shift();
+                }
+                chart.update();
+            }
+        }
+
+        // 🔹 History
+        if (data.history) {
+            const chart = window[`chart_${data.sensor_id}`];
+            if (chart) {
+                data.history.reverse().forEach(item => {
+                    chart.data.labels.push(new Date(item.timestamp).toLocaleTimeString());
+                    chart.data.datasets[0].data.push(item.current_value);
+                });
+                chart.update();
+            }
+        }
+
+        // 🔹 Settings update
+        if (data.type === "settings_update") {
+            console.log("⚙ Settings updated:", data.data);
+        }
+    };
+
+    {% for sensor in sensors %}
+    (function() {
+        const ctx = document.getElementById("chart-{{ sensor.id }}").getContext("2d");
+        const chart = new Chart(ctx, {
+            type: "line",
+            data: {
+                labels: [],
+                datasets: [{
+                    label: "{{ sensor.name }}",
+                    data: [],
+                    borderColor: "blue",
+                    fill: false,
+                }]
+            },
+            options: { responsive: true }
+        });
+        window[`chart_{{ sensor.sensor_id }}`] = chart;
+    })();
+    {% endfor %}
+</script>
+{% endblock %}

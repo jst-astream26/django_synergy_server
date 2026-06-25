@@ -1,0 +1,148 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Gradient Gallery</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f2f2f2;
+        }
+
+        h1 {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .gallery-container {
+            max-width: 1150px;
+            margin: auto;
+            padding: 20px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 18px;
+        }
+
+        .gradient-box {
+            height: 120px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.25s ease;
+            box-shadow: rgba(0, 0, 0, 0.15) 0 3px 8px;
+        }
+
+            .gradient-box:hover {
+                transform: scale(1.05);
+            }
+
+        .preview-box {
+            margin-top: 35px;
+            height: 260px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: bold;
+            color: white;
+            box-shadow: rgba(0, 0, 0, 0.20) 0 6px 14px;
+            transition: background 0.6s ease;
+        }
+
+        /* ----- GRADIENT STYLES ----- */
+        .g1 {
+            background: linear-gradient(to right, #f43f5e, #f59e0b);
+        }
+
+        .g2 {
+            background: linear-gradient(to right, #22d3ee, #2563eb);
+        }
+
+        .g3 {
+            background: linear-gradient(to right, #d946ef, #6b21a8);
+        }
+
+        .g4 {
+            background: linear-gradient(to right, #4ade80, #059669);
+        }
+
+        .g5 {
+            background: linear-gradient(to right, #4b5563, #000000);
+        }
+
+        .g6 {
+            background: linear-gradient(to right, #84cc16, #ec4899);
+        }
+
+        .g7 {
+            background: linear-gradient(to right, #f9a8d4, #a855f7);
+        }
+
+        .g8 {
+            background: linear-gradient(to right, #1e3a8a, #312e81);
+        }
+
+        .g9 {
+            background: linear-gradient(to right, #fcd34d, #ea580c);
+        }
+
+        .g10 {
+            background: linear-gradient(to right, #334155, #22c55e);
+        }
+    </style>
+
+</head>
+<body>
+
+    <h1>Gradient Style Gallery</h1>
+
+    <div class="gallery-container">
+
+        <div class="grid">
+            {% comment %} Each gradient is clickable {% endcomment %}
+            <div class="gradient-box g1" onclick="preview(1)"></div>
+            <div class="gradient-box g2" onclick="preview(2)"></div>
+            <div class="gradient-box g3" onclick="preview(3)"></div>
+            <div class="gradient-box g4" onclick="preview(4)"></div>
+            <div class="gradient-box g5" onclick="preview(5)"></div>
+            <div class="gradient-box g6" onclick="preview(6)"></div>
+            <div class="gradient-box g7" onclick="preview(7)"></div>
+            <div class="gradient-box g8" onclick="preview(8)"></div>
+            <div class="gradient-box g9" onclick="preview(9)"></div>
+            <div class="gradient-box g10" onclick="preview(10)"></div>
+        </div>
+
+        <div id="preview" class="preview-box">
+            Click a gradient to preview
+        </div>
+    </div>
+
+    <script>
+function preview(id) {
+            const previewBox = document.getElementById("preview");
+            previewBox.className = "preview-box g" + id;
+
+            const names = {
+                1: "Sunset Glow",
+                2: "Aqua Dream",
+                3: "Purple Haze",
+                4: "Forest Mist",
+                5: "Steel Noir",
+                6: "Neon Blast",
+                7: "Candy Pop",
+                8: "Ocean Deep",
+                9: "Sunrise Peach",
+                10: "Cyber Grid",
+            };
+
+            previewBox.innerText = names[id];
+}
+    </script>
+
+</body>
+</html>

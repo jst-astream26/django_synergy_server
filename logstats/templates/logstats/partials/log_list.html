@@ -1,0 +1,45 @@
+﻿<!-- templates/logs/partials/log_list.html -->
+<table class="table table-sm align-middle">
+    <thead>
+        <tr>
+            <th>Start</th>
+            <th>End</th>
+            <th>Event</th>
+            <th>Activity</th>
+            <th></th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for log in logs %}
+        <tr>
+            <td>{{ log.start_time|date:"H:i" }}</td>
+            <td>{{ log.end_time|default:"OPEN"|date:"H:i" }}</td>
+            <td>{{ log.event }}</td>
+            <td>{{ log.department_activity }}</td>
+
+            <td class="text-end">
+                {% if not log.is_locked %}
+                <button class="btn btn-sm btn-outline-primary"
+                        hx-get="{% url 'logstats:plantlog_edit_partial' log.id %}"
+                        hx-target="#plant-log-form"
+                        hx-swap="innerHTML">
+                    Edit
+                </button>
+                {% else %}
+                <span class="badge bg-secondary">
+                    Locked
+                </span>
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="5" class="text-muted text-center">
+                No logs for this shift
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+

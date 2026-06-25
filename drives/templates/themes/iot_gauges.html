@@ -1,0 +1,64 @@
+﻿{% extends "iot_dashboard_base.html" %}
+{% block title %}Gauges{% endblock %}
+
+{% block extra_css %}
+<style>
+    .gauge {
+        width: 200px;
+        height: 200px;
+        margin: auto;
+        display: block;
+    }
+
+    .value-text {
+        font-size: 26px;
+        fill: #e0f4ff;
+        font-weight: bold;
+        text-anchor: middle;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="grid">
+
+    <!-- Gauge Card -->
+    <div class="card">
+        <h2>Temperature</h2>
+        <svg class="gauge" viewBox="0 0 100 100">
+            <!-- Background circle -->
+            <circle cx="50" cy="50" r="45" stroke="#243447" stroke-width="10" fill="none" />
+
+            <!-- Value arc (example: 70%) -->
+            <circle cx="50" cy="50" r="45"
+                    stroke="#4cc9f0"
+                    stroke-width="10"
+                    fill="none"
+                    stroke-linecap="round"
+                    stroke-dasharray="282.6"
+                    stroke-dashoffset="{{ 282.6 - (282.6 * temperature / 100) }}"
+                    transform="rotate(-90 50 50)" />
+
+            <text x="50" y="55" class="value-text">{{ temperature }}°C</text>
+        </svg>
+    </div>
+
+    <!-- Another gauge -->
+    <div class="card">
+        <h2>Humidity</h2>
+        <svg class="gauge" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="45" stroke="#243447" stroke-width="10" fill="none" />
+            <circle cx="50" cy="50" r="45"
+                    stroke="#00f5d4"
+                    stroke-width="10"
+                    stroke-linecap="round"
+                    fill="none"
+                    stroke-dasharray="282.6"
+                    stroke-dashoffset="{{ 282.6 - (282.6 * humidity / 100) }}"
+                    transform="rotate(-90 50 50)" />
+            <text x="50" y="55" class="value-text">{{ humidity }}%</text>
+        </svg>
+    </div>
+
+</div>
+{% endblock %}

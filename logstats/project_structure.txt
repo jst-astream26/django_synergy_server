@@ -1,0 +1,34 @@
+﻿dj_synergy_project/
+│
+├── dj_synergy_project/
+│   ├── __init__.py
+│   ├── asgi.py
+│   ├── settings.py
+│   ├── urls.py
+│   ├── celery.py          ✅ Celery app config (GLOBAL)
+│   └── wsgi.py
+│
+├── logstats/               ✅ YOUR APP
+│   ├── __init__.py
+│   ├── admin.py
+│   ├── apps.py
+│   ├── models.py           ✅ ShiftLog, PlantLog, Event, AssetState
+│   ├── views.py            ✅ operator_shift_view, APIs
+│   ├── forms.py            ✅ EventForm, ActivityForm, MiscLogForm
+│   ├── tasks.py            ✅ ALL CELERY TASKS FOR LOGS
+│   ├── signals.py          ✅ schedule shift closure
+│   ├── services/
+│   │   ├── __init__.py
+│   │   └── shift_closure.py ✅ BUSINESS LOGIC
+│   ├── urls.py
+│   └── templates/
+│       └── logstats/
+│           ├── operator_shift.html
+│           ├── partials/
+│           │   ├── plant_logs.html
+│           │   ├── event_form.html
+│           │   ├── activity_form.html
+│           │   └── misc_form.html
+│
+├── manage.py
+└── requirements.txt
