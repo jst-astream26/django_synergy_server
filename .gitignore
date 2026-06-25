@@ -11,3 +11,5 @@ logs/
 *.mp4
 *.db
 
+project_backup*
+
