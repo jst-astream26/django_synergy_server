@@ -1,8 +1,13 @@
+*.tgz
+*.zip
+*.tar
+*.gz
+
 env/
-__pycache__/
-*.pyc
-db.sqlite3
 media/
 staticfiles/
-.env
 logs/
+
+*.mp4
+*.db
+
