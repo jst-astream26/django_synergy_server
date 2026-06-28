@@ -50,6 +50,8 @@ import json
 
 from django.apps import apps
 
+from .dev_edge_polling_plc import dev_polling_recv
+
 LogSheet = apps.get_model("core", "LogSheet")
 AutoLogConfig = apps.get_model("core", "AutoLogConfig")
 DriveData = apps.get_model("core", "DriveData")
@@ -155,5 +157,76 @@ def index(request):
 
 def room(request, room_name):
     return render(request, "modTest/room - look2 - plc.html", {"room_name": room_name})
+
+@csrf_exempt
+def receive_plc_data(request):
+
+    # ------------------------
+    # AUTH CHECK
+    # ------------------------
+    if request.headers.get(
+        "X-EDGE-KEY"
+    ) != os.getenv(
+        "EDGE_API_KEY"
+    ):
+
+        return JsonResponse(
+            {
+                "error": "Unauthorized"
+            },
+            status=401
+        )
+
+    # ------------------------
+    # METHOD CHECK
+    # ------------------------
+    if request.method != "POST":
+
+        return JsonResponse(
+            {
+                "error": "POST required"
+            },
+            status=405
+        )
+
+    try:
+
+        data = json.loads(
+            request.body
+        )
+
+        plc_id = data["plc_id"]
+
+        recv_tags = data.get(
+            "recv_tags",
+            []
+        )
+
+        recv_res = data.get(
+            "recv_res",
+            []
+        )
+
+        dev_polling_recv(
+            plc_id,
+            recv_tags,
+            recv_res
+        )
+
+        return JsonResponse(
+            {
+                "status": "ok"
+            }
+        )
+
+    except Exception as e:
+
+        return JsonResponse(
+            {
+                "status": "failed",
+                "error": str(e)
+            },
+            status=500
+        )
 
 
