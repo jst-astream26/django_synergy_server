@@ -348,6 +348,11 @@ class PlcTag(models.Model):
     tag_io_address = models.CharField(max_length=20, blank=True, null=True)
     tag_plc = models.ForeignKey(PlcDevice, on_delete=models.PROTECT, related_name="tags")
     tag_cur_value = models.FloatField(default = 0)
+
+    tag_last_sampled_at = models.DateTimeField(
+        null=True,
+        blank=True
+    )
     # Scale fields
     tag_type = models.CharField(max_length=20, choices=TAG_TYPES, default="DI")
     tag_description = models.CharField(max_length=100, blank=True, null=True)

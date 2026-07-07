@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 from dotenv import load_dotenv
 
-BASE_DIR = Path(**file**).resolve().parent.parent
+BASE_DIR = Path(__file__).resolve().parent.parent
 
 # ------------------------------------
 
@@ -62,8 +62,6 @@ CHANNEL_LAYERS = {
 "default": {
 "BACKEND":
 "channels_redis.core.RedisChannelLayer",
-
-```
     "CONFIG": {
         "hosts": [
             (
@@ -77,7 +75,6 @@ CHANNEL_LAYERS = {
         "expiry": 10,
     },
 },
-```
 
 }
 
@@ -97,8 +94,7 @@ f"redis://{REDIS_HOST}:{REDIS_PORT}/1"
 
 DATABASES = {
 "default": {
-
-```
+    
     "ENGINE":
     "django.db.backends.postgresql",
 
@@ -129,7 +125,6 @@ DATABASES = {
         "5432"
     ),
 }
-```
 
 }
 

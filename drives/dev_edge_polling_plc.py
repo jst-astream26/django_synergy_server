@@ -1,9 +1,11 @@
-﻿# drives/dev_edge_polling_plc.py
+# drives/dev_edge_polling_plc.py
 import traceback
 from datetime import datetime
+from datetime import timedelta
 
 from django.db import transaction
 from django.utils import timezone
+from django.utils.dateparse import parse_datetime
 
 from asgiref.sync import async_to_sync
 from channels.layers import get_channel_layer
@@ -20,7 +22,44 @@ from sensors.views import push_to_ws
 
 from .utils import map_plc_tags_with_lookup
 
-def dev_polling_recv(plc_id_, recv_tags, recv_res):
+#def dev_polling_recv(plc_id_, recv_tags, recv_res):
+
+#    channel_layer = get_channel_layer()
+
+#    try:
+
+#        print("[POLLER]: inside dev_polling_recv", plc_id_)
+
+#        try:
+#            plc = PlcDevice.objects.get(plc_id=plc_id_)
+#        except PlcDevice.DoesNotExist:
+#            print(f" PLC {plc_id_} deleted — stopping thread")
+#            return
+
+#        # 🔥 Poll PLC (this may open sockets)
+#        result = poll_sync_db(plc, recv_tags, recv_res)
+
+#        #print("[WS]: Data received from dev_polling_plc", result)
+
+#        # 🔥 Send WebSocket message
+#        try:
+#            async_to_sync(channel_layer.group_send)(
+#                "plc_updates",
+#                {"type": "mod_message", "message": result}
+#            )
+#        except Exception as e:
+#            print("PLC sending to websocket failed:", e)
+
+#    except Exception as e:
+#        print(f"PLC {plc_id_} loop ERROR:", e)
+#        traceback.print_exc()
+
+def dev_polling_recv(
+    plc_id_,
+    recv_tags,
+    recv_res,
+    sampled_at=None
+):
 
     channel_layer = get_channel_layer()
 
@@ -28,31 +67,118 @@ def dev_polling_recv(plc_id_, recv_tags, recv_res):
 
         print("[POLLER]: inside dev_polling_recv", plc_id_)
 
+        # ---------------------------------------
+        # Resolve PLC
+        # ---------------------------------------
         try:
             plc = PlcDevice.objects.get(plc_id=plc_id_)
+
         except PlcDevice.DoesNotExist:
-            print(f" PLC {plc_id_} deleted — stopping thread")
+
+            print(f"PLC {plc_id_} deleted — stopping thread")
+
             return
 
-        # 🔥 Poll PLC (this may open sockets)
-        result = poll_sync_db(plc, recv_tags, recv_res)
+        # ---------------------------------------
+        # Parse sampled_at received from edge
+        # ---------------------------------------
 
-        #print("[WS]: Data received from dev_polling_plc", result)
+        is_live = True
 
-        # 🔥 Send WebSocket message
-        try:
-            async_to_sync(channel_layer.group_send)(
-                "plc_updates",
-                {"type": "mod_message", "message": result}
+        if sampled_at:
+
+            try:
+
+                if isinstance(sampled_at, str):
+
+                    sampled_at = parse_datetime(sampled_at)
+
+                if sampled_at is not None:
+
+                    age = abs(timezone.now() - sampled_at)
+
+                    if age > timedelta(seconds=10):
+
+                        is_live = False
+
+                        print(
+                            f"[STALE PACKET] PLC={plc.plc_name} "
+                            f"Sampled={sampled_at} "
+                            f"Age={age}"
+                        )
+
+            except Exception as e:
+
+                print(
+                    "[TIMESTAMP ERROR]",
+                    e
+                )
+
+                # If timestamp cannot be parsed,
+                # assume packet is live.
+                is_live = True
+
+        # ---------------------------------------
+        # Save to database
+        # (history is always saved)
+        # ---------------------------------------
+
+        result = poll_sync_db(
+            plc,
+            recv_tags,
+            recv_res,
+            sampled_at
+        )
+
+        # Attach sampled timestamp
+        if sampled_at is not None:
+
+            result["sampled_at"] = sampled_at.isoformat()
+
+        # ---------------------------------------
+        # Send only LIVE packets to dashboard
+        # ---------------------------------------
+
+        if is_live:
+
+            try:
+
+                async_to_sync(channel_layer.group_send)(
+
+                    "plc_updates",
+
+                    {
+                        "type": "mod_message",
+                        "message": result
+                    }
+
+                )
+
+            except Exception as e:
+
+                print(
+                    "PLC sending to websocket failed:",
+                    e
+                )
+
+        else:
+
+            print(
+                f"[HISTORY ONLY] "
+                f"PLC={plc.plc_name} "
+                f"packet archived, dashboard not updated."
             )
-        except Exception as e:
-            print("PLC sending to websocket failed:", e)
 
     except Exception as e:
-        print(f"PLC {plc_id_} loop ERROR:", e)
+
+        print(
+            f"PLC {plc_id_} loop ERROR:",
+            e
+        )
+
         traceback.print_exc()
 
-def poll_sync_db(plc, recv_tags, recv_res):
+def poll_sync_db(plc, recv_tags, recv_res, sampled_at=None):
    
     try:
         # Fetch tags
@@ -85,7 +211,7 @@ def poll_sync_db(plc, recv_tags, recv_res):
 
             recv_lookup = {}
 
-            if recv_tags and recv_res:
+            if recv_tags is not None and recv_res is not None:
 
                 recv_lookup = {
 
@@ -100,7 +226,7 @@ def poll_sync_db(plc, recv_tags, recv_res):
             result_arr = [
 
                 recv_lookup.get(
-                    tag.tag_mem_address,
+                    int(tag.tag_mem_address),
                     -1
                 )
 
@@ -188,15 +314,34 @@ def poll_sync_db(plc, recv_tags, recv_res):
         sensor_readings = []
         sensor_updates = []
 
+        sample_time = sampled_at.replace(microsecond=0)
+
         try:
             with transaction.atomic():
                 for tag, value in zip(tags, result_arr):
 
                     value = -1 if value is None else value
 
-                    # Always update tag current value
-                    tag.tag_cur_value = value
-                    tag.save(update_fields=["tag_cur_value"])
+                    is_live = (
+                        tag.tag_last_sampled_at is None or
+                        sample_time > tag.tag_last_sampled_at
+                    )
+
+                    # ---------------------------------
+                    # Update LIVE values only
+                    # ---------------------------------
+
+                    if is_live:
+
+                        tag.tag_cur_value = value
+                        tag.tag_last_sampled_at = sample_time
+
+                        tag.save(
+                            update_fields=[
+                                "tag_cur_value",
+                                "tag_last_sampled_at"
+                            ]
+                        )
 
                     # Sensor mapped?
                     if tag.pk in bridge_map:
@@ -207,20 +352,25 @@ def poll_sync_db(plc, recv_tags, recv_res):
                                 sensor=sensor,
                                 ##current_value=value,
                                 single_value=value,
-                                timestamp=now
+                                timestamp=sample_time #####now
                             )
                         )
 
-                        ## Push to uniform sensor endpoint
-                        #sensor_updates.append((sensor, value))
-                        push_to_ws(sensor, value, now)
+                        # Only push live updates
+                        if is_live:
+
+                            push_to_ws(
+                                sensor,
+                                value,
+                                sample_time
+                            )
 
                     else:
                         tag_readings.append(
                             TagReading(
                                 tag=tag,
                                 current_value=value,
-                                timestamp=now
+                                timestamp=sample_time #####now
                             )
                         )
 
@@ -257,7 +407,17 @@ def poll_sync_db(plc, recv_tags, recv_res):
         return {
             "plc_id": plc.plc_id,
             "plc_name": plc.plc_name,
-            "timestamp": str(datetime.now()),
+                # PLC sampling time, NOT server receive time
+            "timestamp": (
+                sample_time.isoformat()
+                if sample_time
+                else timezone.now().isoformat()
+            ),
+
+            "status": "ok",
+
+            # Let caller decide whether to broadcast
+            "is_live": is_live,
             "status": "ok",
             "mapped_array": mapped_array,
             "values": dict(zip([t.tag_name for t in tags], result_arr))
@@ -269,8 +429,15 @@ def poll_sync_db(plc, recv_tags, recv_res):
         return {
             "plc_id": getattr(plc, 'plc_id', None),
             "plc_name": getattr(plc, 'plc_name', str(plc)),
-            "timestamp": str(datetime.now()),
+            "timestamp": (
+                sample_time.isoformat()
+                if "sample_time" in locals() and sample_time
+                else timezone.now().isoformat()
+            ),
+
             "status": "failed",
+
+            "is_live": False,
             "mapped_array": [-1] * 100,
             "values": {}
         }
