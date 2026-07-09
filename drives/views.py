@@ -1,56 +1,147 @@
 # drives/views.py
-from http.client import HTTPResponse
-from multiprocessing import context
-from django.shortcuts import HttpResponse
-from django.shortcuts import render
-from django.template import loader
-from django.db import transaction
+###from http.client import HTTPResponse
+###from multiprocessing import context
+###from django.shortcuts import HttpResponse
+###from django.shortcuts import render
+###from django.template import loader
+###from django.db import transaction
+###import json
+###from django.core.serializers import serialize
+###from django.forms import modelformset_factory
+###import uuid
+###from django.urls import reverse
+###from django.views.decorators.csrf import csrf_exempt, csrf_protect
+###from django.views.decorators.csrf import requires_csrf_token
+###from django.views.decorators.csrf import ensure_csrf_cookie
+###from django.shortcuts import redirect
+###from django.test import TestCase, Client
+###from django.shortcuts import get_object_or_404
+###from django.http import JsonResponse
+####import cv2
+###from django.http import StreamingHttpResponse
+###import os
+###import time
+
+###from django.shortcuts import render
+####import cv2
+###from django.http import StreamingHttpResponse
+
+###from django.views.decorators import gzip
+###import threading
+###import numpy as np
+
+###from datetime import datetime
+###from urllib.parse import urlparse
+
+###import subprocess
+
+####import os
+
+####class VideoCameraPlay(View):
+###from django.http import JsonResponse, HttpResponseBadRequest
+###from django.views.decorators.http import require_POST
+###from django.utils import timezone
+###from django.db import transaction
+###from .forms import LogReasonForm
+####from core.models import LogSheet, AutoLogConfig
+###from core.utils.utils import get_last_n_shifts, logs_to_pdf_response, get_shift_for_dt
+####from core.models import DriveData  # adjust import if your drive model is named differently
+###import json
+
+###from django.apps import apps
+
+###from .dev_edge_polling_plc import dev_polling_recv
+
+###from django.utils import timezone
+###from django.utils.dateparse import parse_datetime
+
+###from core.models import PlcDevice
+
+###from .dev_edge_polling_plc import archive_poll_sync_db
+
+#######################################################################################################################
+#######################################################################################################################
+
+# ==========================================================
+# Standard Library
+# ==========================================================
 import json
-from django.core.serializers import serialize
-from django.forms import modelformset_factory
-import uuid
-from django.urls import reverse
-from django.views.decorators.csrf import csrf_exempt, csrf_protect
-from django.views.decorators.csrf import requires_csrf_token
-from django.views.decorators.csrf import ensure_csrf_cookie
-from django.shortcuts import redirect
-from django.test import TestCase, Client
-from django.shortcuts import get_object_or_404
-from django.http import JsonResponse
-#import cv2
-from django.http import StreamingHttpResponse
 import os
-import time
-
-from django.shortcuts import render
-#import cv2
-from django.http import StreamingHttpResponse
-
-from django.views.decorators import gzip
+import subprocess
 import threading
-import numpy as np
+import time
+import uuid
 
 from datetime import datetime
+from http.client import HTTPResponse
+from multiprocessing import context
 from urllib.parse import urlparse
 
-import subprocess
+# ==========================================================
+# Third-party Libraries
+# ==========================================================
+import numpy as np
 
-#import os
-
-#class VideoCameraPlay(View):
-from django.http import JsonResponse, HttpResponseBadRequest
-from django.views.decorators.http import require_POST
-from django.utils import timezone
-from django.db import transaction
-from .forms import LogReasonForm
-#from core.models import LogSheet, AutoLogConfig
-from core.utils.utils import get_last_n_shifts, logs_to_pdf_response, get_shift_for_dt
-#from core.models import DriveData  # adjust import if your drive model is named differently
-import json
-
+# ==========================================================
+# Django
+# ==========================================================
 from django.apps import apps
+from django.core.serializers import serialize
+from django.db import transaction
+from django.forms import modelformset_factory
 
-from .dev_edge_polling_plc import dev_polling_recv
+from django.http import (
+    HttpResponse,
+    HttpResponseBadRequest,
+    JsonResponse,
+    StreamingHttpResponse,
+)
+
+from django.shortcuts import (
+    get_object_or_404,
+    redirect,
+    render,
+)
+
+from django.template import loader
+from django.test import Client, TestCase
+from django.urls import reverse
+from django.utils import timezone
+from django.utils.dateparse import parse_datetime
+
+from django.views.decorators import gzip
+from django.views.decorators.csrf import (
+    csrf_exempt,
+    csrf_protect,
+    ensure_csrf_cookie,
+    requires_csrf_token,
+)
+from django.views.decorators.http import require_POST
+
+# ==========================================================
+# Local Application Imports
+# ==========================================================
+from core.models import PlcDevice
+from core.utils.utils import (
+    get_last_n_shifts,
+    get_shift_for_dt,
+    logs_to_pdf_response,
+)
+
+from .dev_edge_polling_plc import (
+    archive_poll_sync_db,
+    dev_polling_recv,
+)
+
+from .forms import LogReasonForm
+
+# ==========================================================
+# Optional / Commented Imports
+# ==========================================================
+# import cv2
+# from core.models import DriveData
+# from core.models import LogSheet, AutoLogConfig
+# class VideoCameraPlay(View):
 
 LogSheet = apps.get_model("core", "LogSheet")
 AutoLogConfig = apps.get_model("core", "AutoLogConfig")
@@ -159,21 +250,15 @@ def room(request, room_name):
     return render(request, "modTest/room - look2 - plc.html", {"room_name": room_name})
 
 @csrf_exempt
-def receive_plc_data(request):
+def receive_plc_data_live(request):
 
     # ------------------------
     # AUTH CHECK
     # ------------------------
-    if request.headers.get(
-        "X-EDGE-KEY"
-    ) != os.getenv(
-        "EDGE_API_KEY"
-    ):
+    if request.headers.get("X-EDGE-KEY") != os.getenv("EDGE_API_KEY"):
 
         return JsonResponse(
-            {
-                "error": "Unauthorized"
-            },
+            {"error": "Unauthorized"},
             status=401
         )
 
@@ -183,17 +268,13 @@ def receive_plc_data(request):
     if request.method != "POST":
 
         return JsonResponse(
-            {
-                "error": "POST required"
-            },
+            {"error": "POST required"},
             status=405
         )
 
     try:
 
-        data = json.loads(
-            request.body
-        )
+        data = json.loads(request.body)
 
         plc_id = data["plc_id"]
 
@@ -207,10 +288,15 @@ def receive_plc_data(request):
             []
         )
 
+        sampled_at = data.get(
+            "sampled_at"
+        )
+
         dev_polling_recv(
             plc_id,
             recv_tags,
-            recv_res
+            recv_res,
+            sampled_at
         )
 
         return JsonResponse(
@@ -221,6 +307,8 @@ def receive_plc_data(request):
 
     except Exception as e:
 
+        traceback.print_exc()
+
         return JsonResponse(
             {
                 "status": "failed",
@@ -228,5 +316,191 @@ def receive_plc_data(request):
             },
             status=500
         )
+
+
+@csrf_exempt
+def receive_plc_data_archive(request):
+
+    # ------------------------
+    # AUTH CHECK
+    # ------------------------
+    if request.headers.get("X-EDGE-KEY") != os.getenv("EDGE_API_KEY"):
+
+        return JsonResponse(
+            {"error": "Unauthorized"},
+            status=401
+        )
+
+    # ------------------------
+    # METHOD CHECK
+    # ------------------------
+    if request.method != "POST":
+
+        return JsonResponse(
+            {"error": "POST required"},
+            status=405
+        )
+
+    try:
+
+        data = json.loads(request.body)
+
+        plc_id = data["plc_id"]
+
+        recv_tags = data.get(
+            "recv_tags",
+            []
+        )
+
+        recv_res = data.get(
+            "recv_res",
+            []
+        )
+
+        sampled_at = data.get(
+            "sampled_at"
+        )
+
+        # ---------------------------------------
+        # Resolve PLC
+        # ---------------------------------------
+        try:
+
+            plc = PlcDevice.objects.get(
+                plc_id=plc_id
+            )
+
+        except PlcDevice.DoesNotExist:
+
+            return JsonResponse(
+                {
+                    "status": "failed",
+                    "error": f"PLC {plc_id} not found"
+                },
+                status=404
+            )
+
+        # ---------------------------------------
+        # Parse sampled_at
+        # ---------------------------------------
+
+        if sampled_at:
+
+            try:
+
+                if isinstance(sampled_at, str):
+
+                    sampled_at = parse_datetime(
+                        sampled_at
+                    )
+
+            except Exception:
+
+                sampled_at = timezone.now()
+
+        else:
+
+            sampled_at = timezone.now()
+
+        # ---------------------------------------
+        # Archive only
+        # ---------------------------------------
+
+        archive_poll_sync_db(
+            plc,
+            recv_tags,
+            recv_res,
+            sampled_at
+        )
+
+        return JsonResponse(
+            {
+                "status": "ok"
+            }
+        )
+
+    except Exception as e:
+
+        traceback.print_exc()
+
+        return JsonResponse(
+            {
+                "status": "failed",
+                "error": str(e)
+            },
+            status=500
+        )
+
+
+##@csrf_exempt
+##def receive_plc_data(request):
+
+##    # ------------------------
+##    # AUTH CHECK
+##    # ------------------------
+##    if request.headers.get(
+##        "X-EDGE-KEY"
+##    ) != os.getenv(
+##        "EDGE_API_KEY"
+##    ):
+
+##        return JsonResponse(
+##            {
+##                "error": "Unauthorized"
+##            },
+##            status=401
+##        )
+
+##    # ------------------------
+##    # METHOD CHECK
+##    # ------------------------
+##    if request.method != "POST":
+
+##        return JsonResponse(
+##            {
+##                "error": "POST required"
+##            },
+##            status=405
+##        )
+
+##    try:
+
+##        data = json.loads(
+##            request.body
+##        )
+
+##        plc_id = data["plc_id"]
+
+##        recv_tags = data.get(
+##            "recv_tags",
+##            []
+##        )
+
+##        recv_res = data.get(
+##            "recv_res",
+##            []
+##        )
+
+##        dev_polling_recv(
+##            plc_id,
+##            recv_tags,
+##            recv_res
+##        )
+
+##        return JsonResponse(
+##            {
+##                "status": "ok"
+##            }
+##        )
+
+##    except Exception as e:
+
+##        return JsonResponse(
+##            {
+##                "status": "failed",
+##                "error": str(e)
+##            },
+##            status=500
+##        )
 
 

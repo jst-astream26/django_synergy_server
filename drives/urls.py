@@ -17,5 +17,6 @@ urlpatterns = [
     path("<str:room_name>/", views.room, name="room"),
     path("chat/", views.index, name="index"),
     path('room-look1/', views.room_look1, name='room-look1'),
-    path("api/plc/update/",views.receive_plc_data, name='receive_plc_data'),
+    path("api/plc/update/",views.receive_plc_data_live, name='receive_plc_data_live'),
+    path("api/plc/archive/",views.receive_plc_data_archive, name='receive_plc_data_archive'),
 ]
